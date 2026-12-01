@@ -4,6 +4,94 @@
  File: QuanLyCongViec-FLIC-V1.0.0.html
  Phiên bản: V1.45.0   |   Ngày: 25/11/2026
 ------------------------------------------------------------------
+ V1.59.0 – 01/12/2026 – LÊN LỚP THEO LỘ TRÌNH
+
+ Ban Giám đốc hỏi: "đã giải quyết được vấn đề tự động đổ học viên từ
+ khoá SM0.3 đã kết thúc lên lớp SM1.1 theo lộ trình mặc định chưa em,
+ học vụ nói trước giờ là phải làm thủ công... mà như thế thì phần
+ mềm cùi quá em". Đúng. Lớp 15 em là 15 lượt gõ tìm tên.
+
+ ĐÃ PHẢN BIỆN MỘT ĐIỂM VÀ ĐƯỢC CHẤP THUẬN: không để phần mềm TỰ
+ ĐỘNG đổ. Ghi danh một em là phát sinh nghĩa vụ học phí cho em đó.
+ Tự đổ cả lớp thì em nào phụ huynh chưa đồng ý cũng bị ghi danh, rồi
+ hôm sau nằm trong sổ công nợ — Trung tâm đi đòi tiền một khoá người
+ ta chưa nhận. Cái cần bỏ là THAO TÁC LẶP, không phải QUYẾT ĐỊNH.
+
+ BA LẦN BỎ KHOÁ CỨNG, sau chỉ đạo "các tab chức năng phải có chỗ
+ edit và nhập thủ công khi cần, không khoá cứng lựa chọn":
+   · lớp đích: lộ trình chỉ GỢI Ý, đổi sang lớp khác được
+   · mã lớp trong form mở lớp mới: sửa được
+   · lớp không có lộ trình: nút VẪN có, để trống mã cho người gõ
+ Bản thiết kế đầu của tôi khoá cả ba. Mỗi chỗ khoá cứng là một lần
+ bắt người dùng quay lại làm tay đúng cái việc vừa hứa bỏ đi.
+
+ LỖI SẴN CÓ CHẮN NGANG, phát hiện khi đọc mã để làm tính năng này:
+ lopDangMoCuaKhoa() chỉ nhận lớp 'Đang học'. Lớp vừa mở cho khoá sau
+ đúng ra là 'Sắp khai giảng', nên phần mềm bảo "chưa mở lớp" dù lớp
+ đã có. Cùng gốc với lỗi sĩ số V1.57.0: lớp chưa khai giảng bị coi
+ như không tồn tại. Không sửa thì nút mới bấm xong vẫn kẹt.
+
+ BÀI HỌC GIỮ LẠI: khi người dùng nói "phần mềm cùi", chỗ cùi thường
+ không phải thiếu tính năng mà là THỪA THAO TÁC — phần mềm đã biết
+ đủ mọi thứ cần biết (khoá sau là gì, ai đã đồng ý, ai còn nợ) nhưng
+ vẫn bắt người ta gõ lại từng dòng. Đo một tính năng bằng số lần
+ bấm để xong việc thật, không bằng số màn hình có.
+
+------------------------------------------------------------------
+ V1.58.0 – 27/11/2026 – CẢNH BÁO PHẢI CÓ ĐƯỜNG RA
+
+ Ban Giám đốc xem màn Giáo viên: "chỉ có nút đưa tất cả vào danh
+ mục, mà sao không có nút bỏ qua hay từ chối... ví dụ như việc gán
+ gv thủ công bị sai thì học vụ đã hoàn thiện việc này rồi, đâu cần
+ phải đưa vào danh mục đâu em".
+
+ Đúng. Cảnh báo cũ có một đường ra duy nhất, và đường đó là GHI
+ THÊM DỮ LIỆU. Ba trường hợp đều bị dồn vào một nút:
+   · tên đúng, chưa có trong danh mục  → nên thêm
+   · tên chỉ khác dấu chấm với tên đã có → phải SỬA TRONG LỚP,
+     thêm là chẻ giờ dạy của một người thành hai hồ sơ
+   · tên là vết gõ cũ ở lớp đã đóng    → không nên thêm gì
+
+ BÀI HỌC GIỮ LẠI: một cảnh báo không tắt được thì người dùng sẽ
+ học cách không nhìn nó — và nhìn trượt luôn những lần nó đúng.
+ Mỗi cảnh báo phải trả lời được "tôi làm gì để nó hết", và trong
+ câu trả lời đó phải có lối "không cần làm gì, việc này xong rồi".
+ Phép soi tĩnh không bắt được loại thiếu này: mã vẫn chạy đúng,
+ chỉ là nó không chừa đường cho một tình huống thật.
+
+------------------------------------------------------------------
+ V1.57.0 – 27/11/2026 – SĨ SỐ: NÓI RA PHẦN BỊ KHUẤT
+
+ Ban Giám đốc hỏi: "lớp kết thúc, chưa mở lớp mới thì phần mềm có
+ đếm đủ học viên hiện có không?" Đo thử bằng nền 35 em thật:
+
+   SM2.1 Đang học        12 em
+   SM1.3 Đã kết thúc     15 em  (hồ sơ vẫn mở)
+   SM2.2 Sắp khai giảng   8 em  (ĐÃ ghi danh)
+   → phần mềm đếm 12. Thiếu 23.
+
+ Gốc: Tổng sĩ số lọc LỚP 'Đang học' TRƯỚC rồi mới đếm em. Chuyện
+ này từng được ghi nhận trong đợt thẩm định 12/11/2026, nhưng chỉ
+ ghi lại như MÔ TẢ HÀNH VI, không ai hỏi tiếp "vậy con số đó có
+ còn đúng nghĩa không". Thấy rồi mà không truy tới cùng.
+
+ ĐÃ CÂN NHẮC BA CÁCH, Ban Giám đốc chọn cách thứ hai:
+   A. Đếm theo hồ sơ ghi danh còn mở → đổi nghĩa con số, mọi báo
+      cáo đổi theo, phải báo trước cả Trung tâm.
+   B. GIỮ con số cũ, thêm con số thứ hai nói rõ phần bị khuất.
+   C. Đếm thêm lớp 'Sắp khai giảng' → vá nửa vời, vẫn mất em ở
+      quãng giữa.
+
+ Cách B không sửa một phép tính nào đang chạy. Không màn nào đổi
+ số. Chỉ thêm chip trên ô Tổng sĩ số và một khối dưới vành khuyên.
+
+ BÀI HỌC GIỮ LẠI: một con số đúng về mặt tính toán vẫn có thể SAI
+ về mặt ý nghĩa. "Tổng sĩ số" trả lời "bao nhiêu em đang ngồi
+ trong lớp hôm nay", nhưng ai đọc cũng hiểu là "Trung tâm có bao
+ nhiêu học viên". Hai câu khác nhau, và không phép soi tĩnh nào
+ bắt được loại sai này — chỉ có người dùng hỏi mới lộ ra.
+
+------------------------------------------------------------------
  V1.56.0 – 25/11/2026 – LỊCH THI TRÊN ĐIỆN THOẠI
 
  Bảng 9 cột rộng 880px trong khung 364px. Vuốt sang cột Giữa kỳ là
@@ -3339,10 +3427,27 @@ let db = null, storage = null;
    2. Thêm một mục vào LICH_SU_PHIEN_BAN (ghi rõ sửa gì, vì sao)
    3. Cập nhật khối chú thích bàn giao ở đầu file
    4. Đặt tên file tải về kèm số phiên bản mới                        */
-const PHIEN_BAN = 'V1.56.0';
+const PHIEN_BAN = 'V1.59.0';
 const NGAY_PHIEN_BAN = '25/11/2026';
 
 const LICH_SU_PHIEN_BAN = [
+  {v:'V1.59.0', ngay:'01/12/2026', muc:[
+    {loai:'Mới', nd:'LÊN LỚP THEO LỘ TRÌNH — BỎ VIỆC GHI DANH TỪNG EM MỘT. Trước đây đưa cả lớp SM0.3 lên SM1.1 phải làm ba việc tay: đóng lớp cũ, tạo lớp mới gõ lại toàn bộ thông tin, rồi TỪNG EM một mở form ghi danh và gõ tìm tên em đó trong toàn bộ danh sách học viên — lớp 15 em là 15 lượt. Nay ở màn chi tiết lớp có nút "Mở lớp kế tiếp": phần mềm lấy mã khoá sau từ lộ trình, điền sẵn nhóm chương trình, giáo viên, thứ, giờ học, số buổi và học phí theo lớp cũ, chỉ còn ngày khai giảng để điền. Lưu xong hiện ngay bảng chuyển học viên có ô tích.'},
+    {loai:'Mới', nd:'BẢNG CHUYỂN NÓI RÕ TỪNG EM TRƯỚC KHI GHI DANH. Mỗi em một dòng kèm tình trạng tái đăng ký thật (PH đồng ý, Đã gửi thông báo, Hẹn lại, Chưa liên hệ, PH từ chối) và nhãn đỏ nếu còn nợ khoá cũ. Phần mềm tích sẵn những em phụ huynh ĐÃ đồng ý VÀ không còn nợ; em từ chối hoặc còn nợ thì bỏ tích sẵn nhưng VẪN hiện để người xếp lớp tự quyết. Nút ghi rõ số em đang tích. Phần mềm KHÔNG tự chuyển ai: ghi danh một em là phát sinh học phí khoá mới cho em đó, tự động đổ cả lớp là đi đòi tiền một khoá phụ huynh chưa nhận.'},
+    {loai:'Mới', nd:'KHÔNG KHOÁ CỨNG LỰA CHỌN NÀO. Lớp đích chọn sẵn theo lộ trình nhưng đổi được sang lớp khác ca, khác giáo viên hay nhảy khoá. Mã lớp trong form mở lớp mới sửa được. Lớp KHÔNG có lộ trình (lớp luyện thi) vẫn có nút mở lớp kế tiếp và chuyển học viên, chỉ là để trống mã cho người tự gõ. Chuyển hết rồi phần mềm hỏi có đóng lớp cũ không, có nút Để sau, không ép.'},
+    {loai:'Sửa lỗi', nd:'LỚP CHƯA KHAI GIẢNG KHÔNG CÒN BỊ COI NHƯ KHÔNG TỒN TẠI. Hàm tìm lớp của một khoá trước đây chỉ nhận lớp trạng thái "Đang học". Lớp vừa mở cho khoá sau thì trạng thái đúng của nó là "Sắp khai giảng", nên màn Tái đăng ký vẫn báo "Chưa mở lớp SM1.1" dù lớp đã có thật, và nút xếp lớp không hiện ra. Đây đúng cùng gốc với lỗi sĩ số sửa ở V1.57.0. Nay nhận cả hai trạng thái — ghi danh vào lớp chưa khai giảng là chuyện bình thường, đó mới là cách khoá sau bắt đầu.'},
+    {loai:'Cải tiến', nd:'Việc dựng bản ghi ghi danh gom về MỘT CỬA taoDuLieuGhiDanh(): cả đường ghi danh từng em lẫn đường chuyển cả lớp đều đi qua đó, nên tiền sách, báo giá đã chốt và ngày vào lớp tính y hệt nhau. Hai đường tự dựng bản ghi riêng thì chỉ cần sửa một bên là số liệu hai đường lệch nhau mà không ai thấy.'}
+  ]},
+  {v:'V1.58.0', ngay:'27/11/2026', muc:[
+    {loai:'Sửa lỗi', nd:'CẢNH BÁO TÊN GIÁO VIÊN GÕ TAY CHỈ CÓ MỘT ĐƯỜNG RA. Màn Giáo viên gộp mọi tên gõ tay vào một dòng chữ và cho đúng MỘT nút "Đưa tất cả vào danh mục". Không có nút bỏ qua, nên khi Học vụ đã sửa xong việc gán giáo viên — hoặc khi cái tên đó chỉ là lỗi gõ cũ ở một lớp đã đóng — người dùng vẫn phải nhìn cảnh báo mãi, và đường duy nhất để nó im là tạo thêm một hồ sơ giáo viên KHÔNG CÓ THẬT. Cảnh báo không tắt được là cảnh báo bị bỏ qua cả cụm. Nay mỗi tên là một dòng riêng: nói rõ tên đó đang ở lớp nào, lớp còn chạy hay đã đóng, và cho ba lối — Sửa trong lớp, Đưa vào danh mục, Bỏ qua.'},
+    {loai:'Cải tiến', nd:'Nói ra cặp tên gần giống nhau. Nếu danh mục đã có "Ms. Quỳnh" mà lớp đang gõ "Ms Quỳnh", dòng cảnh báo nói thẳng "nhiều khả năng cùng một người, nên sửa trong lớp, đừng tạo thêm" — vì bấm "Đưa vào danh mục" lúc đó là chẻ giờ dạy của một người thành hai hồ sơ. Lớp nào không còn chạy cũng được nói ra để người đọc biết đó có thể chỉ là vết gõ cũ, không cần dựng hồ sơ mới.'},
+    {loai:'Cải tiến', nd:'Nút "Đưa vào danh mục" của từng tên nay mở ĐÚNG form Thêm giáo viên có sẵn, điền sẵn tên gọi, để người dùng tự chọn trạng thái và bổ sung chuyên môn. Trước đây mọi tên đều bị ghi mặc định "Đang dạy" dù tên đó chỉ xuất hiện ở lớp đã kết thúc. Nút "Đưa tất cả" vẫn giữ để làm nhanh nhiều tên một lượt, nhưng câu xác nhận nay nói rõ là sẽ ghi mặc định Đang dạy.'},
+    {loai:'Cải tiến', nd:'Tên đã bỏ qua lưu ở fcv_settings/chung nên cả Trung tâm thấy như nhau, kèm dòng "N tên đang bỏ qua · xem lại" để mở ra và theo dõi lại bất cứ lúc nào — bỏ qua không phải là xoá. Danh sách tên gõ tay nay do MỘT hàm tenGvGoTay() trả lời; trước đó màn Giáo viên và nút "Đưa tất cả" mỗi chỗ tự đi gom một lần, thêm điều kiện ở một chỗ là chỗ kia lệch ngay.'}
+  ]},
+  {v:'V1.57.0', ngay:'27/11/2026', muc:[
+    {loai:'Mới', nd:'TỔNG SĨ SỐ NÓI RA PHẦN ĐANG BỊ KHUẤT. Con số "Tổng sĩ số" đếm theo hai bước: lấy LỚP đang học trước, rồi đếm học viên trong những lớp đó. Nên một em rơi khỏi con số ngay khi lớp của em chuyển sang "Đã kết thúc" — dù hồ sơ em vẫn mở và em vẫn là học viên của Trung tâm. Ghi danh em vào lớp mới cũng CHƯA đủ: lớp mới còn ở "Sắp khai giảng" thì em vẫn vô hình, phải tới lúc lớp chạy mới hiện lại. Với khoá 8 tuần thì cả lớp rơi khỏi con số hai lần mỗi khoá. Nay ô Tổng sĩ số có thêm chip "+N chờ lên lớp" và dưới vành khuyên có khối tách rõ hai nhóm: em lớp vừa kết thúc chưa ghi danh khoá sau, và em đã ghi danh đang chờ khai giảng. Con số cũ GIỮ NGUYÊN nghĩa, không đổi một phép tính nào — chỉ phơi ra phần vốn không thấy.'},
+    {loai:'Cải tiến', nd:'Hai nhóm tách riêng vì cần hai hành động khác nhau: nhóm chưa ghi danh là việc gọi mời tái đăng ký của Tuyển sinh và Học vụ, nhóm đã ghi danh chỉ chờ xếp lịch khai giảng. Gộp làm một con số thì nhìn thấy vấn đề mà không biết giao cho ai. Em nào đang có mặt ở một lớp đang chạy thì KHÔNG đếm lại ở đây dù lớp cũ đã đóng, và đếm theo đầu học viên chứ không theo lượt ghi danh — một em mở hồ sơ ở hai lớp đã đóng vẫn chỉ là một em.'}
+  ]},
   {v:'V1.56.0', ngay:'25/11/2026', muc:[
     {loai:'Giao diện', nd:'MÀN LỊCH THI TRÊN ĐIỆN THOẠI: bảng 9 cột rộng 880px nằm trong khung 364px, phải vuốt ngang mà không có dấu hiệu nào, và vuốt tới cột Giữa kỳ thì không còn thấy mình đang xem lớp nào. Nay dưới 1000px bảng xếp lại thành THẺ DỌC: mỗi lớp một thẻ, mã lớp làm tiêu đề, từng ô có nhãn riêng (Trình độ, Giờ học, Phòng, Giáo viên, Sĩ số, ba mốc thi). Không còn vuốt ngang. Từ 1000px trở lên vẫn là bảng như cũ, không đổi một ô nào. Thử trước bằng cột Lớp dính khi vuốt — mockup hỏng, chỉ dòng đầu dính, nên bỏ hướng đó.'},
     {loai:'Cải tiến', nd:'Ô "Ngày / Ca học" gộp nhiều dòng bằng rowspan — xếp thẻ dọc thì rowspan vô nghĩa. Nay mỗi nhóm ca học có thêm một dòng tiêu đề riêng, CHỈ hiện trên điện thoại, còn ô gộp cũ chỉ hiện trên màn lớn. Hai cách hiển thị, một nguồn dữ liệu, không chép số.'}
@@ -4854,6 +4959,7 @@ function dongKetQuaTim(khoa, soHien, soTong, donVi){
 const QUYEN_GHI = {
   /* Học vụ */
   luuLop:'suaLop', xoaLop:'suaLop',
+  chuyenLenLop:'suaHocVien',
   luuHocVien:'suaHocVien', luuRa:'suaHocVien', luuGhiDanh:'suaHocVien',
   /* Cùng quyền với luuRa() — hàm đã GHI RA số dư này. Người bấm không gõ
      số, con số do phần mềm tính từ sổ thu. (Chỉ đạo 12/11/2026) */
@@ -4861,6 +4967,7 @@ const QUYEN_GHI = {
   boDanhDauXuLy:'suaHocVien', luuXuLyNhieu:'suaHocVien',
   luuChoXep:'suaHocVien', xoaChoXep:'suaHocVien',
   luuGiaoVien:'quanLyGiaoVien', xoaGiaoVien:'quanLyGiaoVien',
+  boQuaTenGV:'quanLyGiaoVien', thoiBoQuaGV:'quanLyGiaoVien',
   luuHocBu:'quanLyHocBu', doiTrangThaiHocBu:'quanLyHocBu',
   /* Báo nghỉ một buổi là sửa lịch lớp, nên đi cùng quyền sửa lớp */
   luuNghiBuoi:'suaLop', boNghiBuoi:'suaLop',
@@ -7507,6 +7614,54 @@ function oViecChoToi(n, phu){
 }
 
 /* Sĩ số đang học gộp theo nhóm chương trình */
+/* HỌC VIÊN CHƯA NẰM TRONG "TỔNG SĨ SỐ" NHƯNG VẪN LÀ HỌC VIÊN CỦA TRUNG TÂM.
+   Tổng sĩ số lọc LỚP 'Đang học' trước rồi mới đếm em, nên hai nhóm này rơi ra
+   ngoài: em ở lớp vừa đóng chưa ghi danh khoá sau, và em đã ghi danh lớp còn
+   'Sắp khai giảng'. Cả hai vẫn đang theo học.
+
+   Ba điều phải giữ đúng, mỗi điều đều từng là chỗ đếm sai:
+     · Em đang có mặt ở một lớp ĐANG HỌC thì KHÔNG đếm ở đây — em đó đã nằm
+       trong Tổng sĩ số rồi, đếm lại là cộng hai lần.
+     · Em ở lớp đã đóng NHƯNG đã ghi danh lớp sắp khai giảng chỉ thuộc nhóm
+       "chờ khai giảng", không thuộc cả hai nhóm.
+     · Đếm theo ĐẦU HỌC VIÊN, không theo lượt ghi danh: một em mở hồ sơ ở hai
+       lớp đã đóng vẫn chỉ là một em.
+
+   Tách hai nhóm vì cần hai hành động khác nhau: nhóm chưa ghi danh là việc
+   gọi mời tái đăng ký, nhóm đã ghi danh chỉ chờ xếp lịch. Gộp một số thì
+   thấy vấn đề mà không biết giao cho ai. (27/11/2026) */
+function hvChoLenLop(){
+  const tt = {};
+  (lopList || []).forEach(function(l){ tt[l.id] = l.trangThai; });
+  const daTrongSiSo = {}, daXepLopMoi = {};
+  (ghiDanhList || []).forEach(function(g){
+    if(g.trangThai !== 'Đang học') return;
+    if(tt[g.lopId] === 'Đang học') daTrongSiSo[g.hocVienId] = 1;
+    if(tt[g.lopId] === 'Sắp khai giảng') daXepLopMoi[g.hocVienId] = 1;
+  });
+  const dsSap = {}, dsDong = {};
+  (ghiDanhList || []).forEach(function(g){
+    if(g.trangThai !== 'Đang học') return;
+    if(daTrongSiSo[g.hocVienId]) return;
+    if(tt[g.lopId] === 'Sắp khai giảng'){ dsSap[g.hocVienId] = 1; return; }
+    if(tt[g.lopId] === 'Đã kết thúc' && !daXepLopMoi[g.hocVienId])
+      dsDong[g.hocVienId] = 1;
+  });
+  const lopDong = Object.keys(dsDong).length, choKG = Object.keys(dsSap).length;
+  return {lopDong: lopDong, choKG: choKG, tong: lopDong + choKG};
+}
+/* Khối giải thích dưới vành khuyên. Trả về chuỗi rỗng khi không có em nào bị
+   khuất — không bày ra một khối chữ chỉ để nói "không có gì". */
+function khoiChoLenLop(cl){
+  if(!cl || !cl.tong) return '';
+  return '<div class="small" style="margin-top:10px;padding:9px 11px;border-radius:9px;'
+    + 'background:var(--nen-2);border:1px solid var(--vien-2);line-height:1.7;">'
+    + '<b>' + cl.tong + ' em chưa nằm trong vòng tròn</b> — vẫn là học viên của Trung tâm:'
+    + (cl.lopDong ? '<div style="margin-top:3px;">· <b>' + cl.lopDong + ' em</b> lớp vừa '
+        + 'kết thúc, chưa ghi danh khoá tiếp theo</div>' : '')
+    + (cl.choKG ? '<div>· <b>' + cl.choKG + ' em</b> đã ghi danh, chờ lớp khai giảng</div>' : '')
+    + '</div>';
+}
 function siSoTheoNhom(lopDangHoc){
   const m = {};
   lopDangHoc.forEach(function(l){
@@ -7793,6 +7948,7 @@ function viewTongQuan(){
   const t = todayISO();
   const lopDangHoc = lopList.filter(function(l){ return l.trangThai === 'Đang học'; });
   const tongSiSo = lopDangHoc.reduce(function(s, l){ return s + siSoLop(l.id); }, 0);
+  const choLenLop = hvChoLenLop();
   const xemTC = hasPerm('xemTaiChinh');
 
   /* Thu trong tháng, tính từ lịch sử thu của mọi lượt ghi danh */
@@ -7843,8 +7999,12 @@ function viewTongQuan(){
     + oThongKe('Lớp đang học', lopDangHoc.length, false,
         {ico:'🏫', mau:'var(--c1)', nen:'var(--primary-050)',
          phu:duoiToiThieu ? duoiToiThieu+' lớp dưới sĩ số tối thiểu' : 'Không lớp nào dưới tối thiểu'})
+    /* Chip xám, KHÔNG xanh/đỏ: đây không phải tin tốt hay xấu, chỉ là phần
+       con số bên trên không bao gồm. Tô màu là gán ý nghĩa mình chưa biết. */
     + oThongKe('Tổng sĩ số', tongSiSo, false,
         {ico:'👥', mau:'var(--c3)', nen:'var(--ok-bg)',
+         delta: choLenLop.tong
+           ? {huong:'flat', chu:'+' + choLenLop.tong + ' chờ lên lớp'} : null,
          phu:lopDangHoc.length ? 'Trung bình '+fmtNum(tongSiSo/lopDangHoc.length, 1)+' em mỗi lớp' : ''})
     /* Người không có quyền tài chính trước đây được thay bằng ô "Sĩ số TB mỗi
        lớp" — đúng con số đã nằm ở dòng nhỏ của ô "Tổng sĩ số" ngay bên trái.
@@ -7868,7 +8028,11 @@ function viewTongQuan(){
          'Tổng sĩ số 26 · Trung bình 2,9 em mỗi lớp'). Biểu đồ tròn đã có phần
          chia theo nhóm chương trình và tổng sĩ số ở giữa; thêm ba số cũ chỉ
          khiến người đọc phải đối chiếu xem có phải mình nhìn nhầm không. */
+      /* Khối này đặt NGOÀI bdDonut: bdDonut là hàm vẽ dùng chung cho nhiều
+         vành khuyên khác, nhét lời giải thích riêng của Tổng quan vào trong
+         là mọi biểu đồ tròn đều mọc ra một khối không liên quan. */
       + bdDonut(nhom, {tamDuoi:'học viên', bam:'xemNhomCT'})
+      + khoiChoLenLop(choLenLop)
       + '</div>';
   }
   let phaiHtml = '';
@@ -8476,10 +8640,16 @@ function viewDanhMucLop(){
 }
 
 let lopDangSuaId = '';
-function formLop(id){
+/* mauTu: các ô điền sẵn khi mở lớp kế tiếp theo lộ trình — nhóm chương trình,
+   giáo viên, thứ, giờ, số buổi, học phí lấy theo lớp cũ và mã lớp lấy từ lộ
+   trình. CHỈ điền sẵn, không khoá: mọi ô vẫn sửa được trước khi lưu, kể cả mã
+   lớp. Lớp mới mặc định 'Sắp khai giảng' chứ không 'Đang học' — nó chưa chạy.
+   (01/12/2026) */
+function formLop(id, mauTu){
   lopDangSuaId = id || '';
   const l = id? lopList.find(function(x){ return x.id===id; }) : null;
-  const v = l || {trangThai:'Đang học', soBuoiKH:16, sucChua:15};
+  const v = l || Object.assign({trangThai:'Đang học', soBuoiKH:16, sucChua:15},
+                               mauTu || {});
   const opts = (settings.nhomCT||[]).map(function(n){ return '<option '+(v.nhomCT===n?'selected':'')+'>'+esc(n)+'</option>'; }).join('');
   openModal(
     '<h3>'+(l?'Sửa lớp':'Mở lớp mới')+'</h3>'
@@ -8889,6 +9059,7 @@ function moLopChiTiet(lopId){
      + '<div class="stat"><div class="lbl">Buổi đã học</div><div class="val">'+soBuoiDaHoc(lopId)+'</div></div>'
      + oTyLe('Chuyên cần 7 ngày', cc===null?null:cc*100, 85, {ico:'📋'})
      + '</div>';
+  h += khoiLenLop(lopId);
   /* Lớp đã kết thúc thì các em vẫn mang 'Đang học' trên bản ghi, nhưng gọi
      họ là "đang học" trên màn là sai — lớp hết rồi. Nói đúng theo trạng thái
      của LỚP. (Ban thẩm định 12/11/2026) */
@@ -9758,6 +9929,45 @@ function themHvNhanh(lopId){
     setTimeout(function(){ formGhiDanh(lopId); }, 300);
   }).catch(fsErr);
 }
+/* Lead của một học viên. Tra theo mã trước — ghiDanhVaoLop() ghi hocVienId lên
+   lead khi chốt nhập học. Bản cũ chưa có mã thì lùi về cách so tên + số điện
+   thoại của hocVienCuaLead(), đúng cửa chung. */
+function leadCuaHocVien(hvId){
+  if(!hvId) return null;
+  return (leadList || []).find(function(x){ return x.hocVienId === hvId; })
+    || (leadList || []).find(function(x){
+         const h = hocVienCuaLead(x); return h && h.id === hvId; })
+    || null;
+}
+
+/* MỘT CỬA DỰNG BẢN GHI GHI DANH.
+   Có HAI đường vào lớp: ghi danh từng em ở form, và chuyển cả lớp lên khoá sau
+   (V1.59.0). Hai đường tự dựng bản ghi riêng thì chỉ cần sửa một bên — thêm một
+   trường, đổi cách chốt tiền sách — là số liệu hai đường lệch nhau mà không ai
+   thấy. Mọi thứ quyết định TIỀN của một lần ghi danh nằm ở đây: ngày vào lớp,
+   tiền sách chốt theo giá hôm nay, và báo giá đã chốt của lead.
+   Trả {data, canhBao}: canhBao là lời của apBaoGiaVaoGhiDanh khi có báo giá
+   nhưng không dùng được — người gọi tự quyết hiện ra sao. (01/12/2026) */
+function taoDuLieuGhiDanh(lopId, hvId, tuyChon){
+  const o = tuyChon || {};
+  const l = (lopList || []).find(function(x){ return x.id === lopId; });
+  const tts = o.trangThaiSach || 'Chưa nhận';
+  const data = {
+    lopId: lopId, hocVienId: hvId,
+    ngayVao: o.ngayVao || ngayVaoMacDinh(l),
+    trangThai: 'Đang học',
+    trangThaiHP: o.trangThaiHP || 'Chưa đóng',
+    nguoiTao: currentUser.hoTen, ts: Date.now(),
+    ghiChu: o.ghiChu || '',
+    /* Chốt tiền sách theo giá của hôm nay — xem sachLucGhiDanh() */
+    trangThaiSach: tts,
+    tienSachPhaiDong: sachLucGhiDanh(lopId, tts).tienSachPhaiDong
+  };
+  const ld = leadCuaHocVien(hvId);
+  const canhBao = apBaoGiaVaoGhiDanh(data, ld ? ld.id : null);
+  return {data: data, canhBao: canhBao};
+}
+
 function luuGhiDanh(lopId){
   if(!canQuyen('luuGhiDanh')) return;
   const hvId=$('mGDHV').value;
@@ -9765,23 +9975,14 @@ function luuGhiDanh(lopId){
   /* Đọc ô tích TRƯỚC khi đóng cửa sổ — đóng rồi thì không còn ô nào mà đọc. */
   const duOTich = !!($('mGDApDu') && $('mGDApDu').checked);
   const duCo = duMangTheoCua(hvId);
-  const data = {
-    lopId:lopId, hocVienId:hvId, ngayVao:$('mGDNgay').value, trangThai:'Đang học',
-    trangThaiHP:$('mGDHP').value, nguoiTao:currentUser.hoTen, ts:Date.now(),
+  const r = taoDuLieuGhiDanh(lopId, hvId, {
+    ngayVao: $('mGDNgay').value,
+    trangThaiHP: $('mGDHP').value,
     ghiChu: ($('mGDGhiChu') ? $('mGDGhiChu').value.trim() : ''),
-    /* Chốt tiền sách theo giá của hôm nay — xem sachLucGhiDanh() */
-    trangThaiSach: $('mGDSach').value,
-    tienSachPhaiDong: sachLucGhiDanh(lopId, $('mGDSach').value).tienSachPhaiDong
-  };
-  /* ĐƯỜNG VÀO LỚP THỨ NĂM — phải đọc báo giá như bốn đường kia.
-     Tra lead theo mã học viên: ghiDanhVaoLop() ghi hocVienId lên lead khi chốt
-     nhập học, nên bản ghi nào có mã thì nối được. Bản cũ chưa có mã thì lùi về
-     cách so tên + số điện thoại của hocVienCuaLead(), đúng cửa chung. */
-  const ldCua = (leadList || []).find(function(x){ return x.hocVienId === hvId; })
-    || (leadList || []).find(function(x){
-         const h = hocVienCuaLead(x); return h && h.id === hvId; });
-  const cbBG = apBaoGiaVaoGhiDanh(data, ldCua ? ldCua.id : null);
-  if(cbBG) showToast('⚠️ ' + cbBG + ' — đang tính theo mức lớp');
+    trangThaiSach: $('mGDSach').value
+  });
+  const data = r.data;
+  if(r.canhBao) showToast('⚠️ ' + r.canhBao + ' — đang tính theo mức lớp');
   db.collection('fcv_ghidanh').add(data).then(function(ref){
     closeModal(); showToast('✅ Đã ghi danh'); logAct('Ghi danh học viên vào lớp');
     /* NGƯỜI XẾP LỚP BẤM ÁP DỤNG (chỉ đạo 12/11/2026). Lần ghi danh vừa tạo
@@ -11083,13 +11284,75 @@ function khoiQuyenHoc(hocVienId){
 
 /* Các lớp đang mở của một mã khoá. Chưa mở lớp nào thì nói thẳng là chưa mở,
    chứ không bày nút rồi bấm vào mới biết không có lớp. */
+/* Lớp của một khoá mà HỌC VIÊN VÀO ĐƯỢC.
+   Tới V1.58.0 hàm này chỉ nhận 'Đang học'. Nhưng lớp vừa mở cho khoá sau thì
+   trạng thái đúng của nó là 'Sắp khai giảng' — nên màn Tái đăng ký báo "Chưa
+   mở lớp SM1.1" dù lớp đã có thật, và nút xếp lớp không hiện ra. Ghi danh vào
+   lớp chưa khai giảng là chuyện bình thường, đó mới là cách một khoá bắt đầu.
+   Cùng gốc với lỗi sĩ số sửa ở V1.57.0: lớp chưa khai giảng bị coi như không
+   tồn tại. KHÔNG nhận 'Tạm dừng' và 'Đã kết thúc' — hai trạng thái đó nghĩa là
+   lớp không nhận người nữa. (01/12/2026) */
+const TT_LOP_NHAN_DUOC = ['Sắp khai giảng', 'Đang học'];
 function lopDangMoCuaKhoa(maKhoa){
   const c = chuanMaKhoa(maKhoa);
   if(!c) return [];
   return (lopList || []).filter(function(l){
-    return chuanMaKhoa(l.maLop) === c && l.trangThai === 'Đang học';
+    return chuanMaKhoa(l.maLop) === c && TT_LOP_NHAN_DUOC.indexOf(l.trangThai) >= 0;
   });
 }
+/* ===================== LÊN LỚP THEO LỘ TRÌNH (V1.59.0) =====================
+   Một cửa cho câu hỏi "lớp này xong thì các em đi đâu". */
+
+/* Mã khoá kế tiếp của một LỚP theo lộ trình, hoặc '' nếu lộ trình chưa khai.
+   Rỗng KHÔNG phải lỗi: lớp luyện thi học xong là hết thật. */
+function khoaKeTiepCuaLop(l){
+  if(!l || !l.maLop) return '';
+  return khoaKeTiep(l.maLop) || '';
+}
+
+/* Những lớp có thể nhận học viên từ lopCu, lớp lộ trình gợi ý đứng đầu.
+   KHÔNG khoá cứng vào lộ trình: hai lớp SM1.1 khác ca thì em nào theo ca nào
+   là việc của Học vụ. Cũng không giới hạn trong cùng nhóm chương trình — có em
+   phải nhảy khoá hoặc đổi nhóm, chặn ở đây là bắt họ quay lại làm tay.
+   Loại chính lopCu ra: chuyển vào chính nó là vô nghĩa. (01/12/2026) */
+function lopDichUngVien(lopCu){
+  if(!lopCu) return [];
+  const goiY = khoaKeTiepCuaLop(lopCu);
+  const cGoiY = goiY ? chuanMaKhoa(goiY) : '';
+  const ds = (lopList || []).filter(function(l){
+    return l.id !== lopCu.id && TT_LOP_NHAN_DUOC.indexOf(l.trangThai) >= 0; });
+  return ds.sort(function(a, b){
+    const ga = (cGoiY && chuanMaKhoa(a.maLop) === cGoiY) ? 0 : 1;
+    const gb = (cGoiY && chuanMaKhoa(b.maLop) === cGoiY) ? 0 : 1;
+    if(ga !== gb) return ga - gb;
+    return String(a.ngayKG || '').localeCompare(String(b.ngayKG || ''))
+        || String(a.maLop || '').localeCompare(String(b.maLop || ''), 'vi');
+  });
+}
+
+/* Một dòng cho mỗi em còn mở hồ sơ ở lopCu.
+   tickSan = phụ huynh ĐÃ đồng ý VÀ không còn nợ khoá cũ. Em từ chối, em chưa
+   trả lời, em còn nợ đều KHÔNG tick sẵn nhưng VẪN trả về — ẩn đi là giấu mất
+   người cần xử lý, và người xếp lớp mới là người quyết, không phải phần mềm.
+   daCo = em đã có hồ sơ đang mở ở lớp đích rồi: không cho tick lại, tránh ghi
+   danh hai lần thành hai lần học phí. */
+function dsChuyenLenLop(lopCuId, lopMoiId){
+  const dsGd = (ghiDanhList || []).filter(function(g){
+    return g.lopId === lopCuId && g.trangThai === 'Đang học'; });
+  const daOMoi = {};
+  (ghiDanhList || []).forEach(function(g){
+    if(g.lopId === lopMoiId && g.trangThai === 'Đang học') daOMoi[g.hocVienId] = 1; });
+  return dsGd.map(function(gd){
+    const hv = (hocVienList || []).find(function(x){ return x.id === gd.hocVienId; }) || {};
+    const no = conNoCua(gd);
+    const cs = gd.taiDangKy || '';
+    const daCo = !!daOMoi[gd.hocVienId];
+    return {gd: gd, hv: hv, hoTen: hv.hoTen || '(không rõ tên)', tenTA: hv.tenTA || '',
+            cs: cs, no: no, du: duMangTheoCua(gd.hocVienId),
+            daCo: daCo, tickSan: !daCo && cs === 'dongY' && no <= 0};
+  }).sort(function(a, b){ return a.hoTen.localeCompare(b.hoTen, 'vi'); });
+}
+
 function moXepLopKhoaKe(maKhoa){
   const ds = lopDangMoCuaKhoa(maKhoa);
   if(!ds.length){ showToast('Chưa mở lớp ' + maKhoa + ' nào'); return; }
@@ -11106,6 +11369,306 @@ function moXepLopKhoaKe(maKhoa){
           + ' · khai giảng ' + fmtDate(l.ngayKG) + '</button>';
       }).join('')
     + '<button class="btn btn-block" style="margin-top:4px;" onclick="closeModal()">Đóng</button>');
+}
+
+/* Mở form tạo lớp kế tiếp, điền sẵn theo lopCu.
+   KHÔNG tự tạo lớp: ngày khai giảng là thứ phần mềm không đoán được, và người
+   bấm Lưu vẫn phải là người quyết. Lộ trình chưa khai khoá sau thì vẫn mở form,
+   chỉ để TRỐNG mã lớp — chặn ở đây là bắt Học vụ quay lại gõ tay từ đầu đúng
+   cái việc tính năng này hứa bỏ đi. */
+function moLopKeTiep(lopCuId){
+  const lc = (lopList || []).find(function(x){ return x.id === lopCuId; });
+  if(!lc){ showToast('Không tìm thấy lớp'); return; }
+  if(!hasPerm('suaLop')){ showToast('Bạn không có quyền mở lớp'); return; }
+  lopNguonLenLop = lopCuId;
+  closeModal();
+  formLop(null, {
+    maLop: khoaKeTiepCuaLop(lc),
+    nhomCT: lc.nhomCT || '', capDo: lc.capDo || '',
+    gvId: lc.gvId || '', gvPhuTrach: lc.gvPhuTrach || '',
+    hvPhuTrachId: lc.hvPhuTrachId || '',
+    cacThu: (lc.cacThu || []).slice(), gioHoc: lc.gioHoc || '',
+    soBuoiKH: lc.soBuoiKH || 16, hocPhi: lc.hocPhi || '',
+    siSoToiThieu: lc.siSoToiThieu, siSoChuan: lc.siSoChuan, siSoToiDa: lc.siSoToiDa,
+    sachId: lc.sachId || '', trangThai: 'Sắp khai giảng'
+  });
+}
+/* Lớp vừa bấm "Mở lớp kế tiếp" từ đó — để sau khi lưu lớp mới thì mở thẳng
+   bảng chuyển, không bắt người dùng tự tìm lại lớp cũ. */
+let lopNguonLenLop = '';
+
+/* ---- Bảng chuyển học viên ---- */
+let clTickBo = {};      /* các em người dùng BỎ tick so với mặc định */
+let clTickThem = {};    /* các em người dùng TICK THÊM so với mặc định */
+let clLopDich = '';
+
+/* MỘT CỬA trả lời "dòng này có đang được tích không". Em đã có hồ sơ ở lớp
+   đích thì KHÔNG BAO GIỜ tích được — chặn ở đây, đúng một chỗ.
+   clDoiTick và clTickHet CỐ Ý không chặn lại lần nữa: ba chỗ chặn cùng một
+   điều thì bỏ mất một chỗ cũng không ai thấy, và một phép chặn không ai thấy
+   được là một phép chặn không ai kiểm được. (01/12/2026) */
+function clDangTick(x){
+  if(x.daCo) return false;
+  if(clTickBo[x.gd.id]) return false;
+  if(clTickThem[x.gd.id]) return true;
+  return x.tickSan;
+}
+/* Ghi lại Ý ĐỊNH của người dùng (bỏ / thêm so với mặc định), không ghi trạng
+   thái tick tuyệt đối. Vì đổi lớp đích là mặc định đổi theo (em đã có ở lớp
+   đích thì không tick được nữa) — lưu trạng thái tuyệt đối sẽ tick lại những
+   em đáng lẽ phải khoá. */
+function clDoiTick(gdId){
+  const x = dsChuyenLenLop(lopNguonLenLop, clLopDich).find(function(y){
+    return y.gd.id === gdId; });
+  if(!x) return;
+  const dang = clDangTick(x);
+  delete clTickBo[gdId]; delete clTickThem[gdId];
+  if(dang && x.tickSan) clTickBo[gdId] = 1;
+  if(!dang && !x.tickSan) clTickThem[gdId] = 1;
+  veBangChuyen();
+}
+function clTickHet(bat){
+  clTickBo = {}; clTickThem = {};
+  dsChuyenLenLop(lopNguonLenLop, clLopDich).forEach(function(x){
+    if(bat && !x.tickSan) clTickThem[x.gd.id] = 1;
+    if(!bat && x.tickSan) clTickBo[x.gd.id] = 1;
+  });
+  veBangChuyen();
+}
+function clDoiLopDich(){
+  const o = $('clLopDich');
+  if(o) clLopDich = o.value;
+  veBangChuyen();
+}
+
+function moChuyenLenLop(lopCuId, lopMoiId){
+  const lc = (lopList || []).find(function(x){ return x.id === lopCuId; });
+  if(!lc){ showToast('Không tìm thấy lớp'); return; }
+  const ds = lopDichUngVien(lc);
+  if(!ds.length){
+    showToast('Chưa có lớp nào đang mở hoặc sắp khai giảng để chuyển sang'); return; }
+  lopNguonLenLop = lopCuId;
+  clTickBo = {}; clTickThem = {};
+  clLopDich = (lopMoiId && ds.some(function(l){ return l.id === lopMoiId; }))
+    ? lopMoiId : ds[0].id;
+  closeModal();
+  veBangChuyen();
+}
+
+/* Ô chọn của trình duyệt CẮT ĐUÔI khi dòng dài hơn ô, nên thứ quan trọng
+   nhất phải đứng TRƯỚC. Đo thật ở 1240px: dòng cũ dài tới mức dấu "(lộ trình
+   gợi ý)" ở cuối bị cắt mất — đúng cái dấu giúp người dùng biết nên chọn lớp
+   nào. Nay dấu đứng đầu, phần dễ đoán nhất (trạng thái) đứng cuối.
+   (01/12/2026) */
+function moTaLop(l, laGoiY){
+  return (laGoiY ? '★ lộ trình · ' : '')
+    + (l.maLop || '(chưa có mã)')
+    + ' · khai giảng ' + (l.ngayKG ? fmtDate(l.ngayKG) : 'chưa đặt')
+    + ' · ' + (tenGiaoVienCuaLop(l) || 'chưa phân giáo viên')
+    + (l.gioHoc ? ' · ' + l.gioHoc : '')
+    + (l.trangThai === 'Sắp khai giảng' ? ' · sắp khai giảng' : '');
+}
+
+function veBangChuyen(){
+  const lc = (lopList || []).find(function(x){ return x.id === lopNguonLenLop; });
+  if(!lc) return;
+  const ungVien = lopDichUngVien(lc);
+  const goiY = khoaKeTiepCuaLop(lc);
+  const cGoiY = goiY ? chuanMaKhoa(goiY) : '';
+  const lm = ungVien.find(function(x){ return x.id === clLopDich; }) || ungVien[0];
+  if(!lm) return;
+  clLopDich = lm.id;
+  const ds = dsChuyenLenLop(lopNguonLenLop, clLopDich);
+  const soTick = ds.filter(clDangTick).length;
+  const soDaCo = ds.filter(function(x){ return x.daCo; }).length;
+
+  let h = '<h3 style="margin:0 0 2px;">Chuyển học viên sang lớp kế tiếp</h3>'
+    + '<div class="small muted" style="line-height:1.7;">Từ <b>' + esc(lc.maLop) + '</b> sang <b>'
+    + esc(lm.maLop) + '</b><br>Ghi danh một em là <b>phát sinh học phí khoá mới</b> cho em đó, '
+    + 'nên phần mềm không tự chuyển. Phần mềm tích sẵn những em phụ huynh đã đồng ý và '
+    + 'không còn nợ — xem lại rồi bấm một lần.</div>'
+    + '<label style="margin-top:11px;">Chuyển sang lớp <span class="muted" style="font-weight:400;">— đổi được</span></label>'
+    + '<select id="clLopDich" onchange="clDoiLopDich()">'
+    + ungVien.map(function(l){
+        return '<option value="' + esc(l.id) + '"' + (l.id === clLopDich ? ' selected' : '') + '>'
+          + esc(moTaLop(l, !!(cGoiY && chuanMaKhoa(l.maLop) === cGoiY)))
+          + '</option>'; }).join('')
+    + '</select>'
+    + '<div class="small muted" style="margin-top:3px;">'
+    + (goiY ? 'Lộ trình gợi ý khoá <b>' + esc(goiY) + '</b>, nhưng không khoá: '
+            : 'Lộ trình chưa khai khoá sau cho mã lớp này — ')
+    + 'em nào cần xếp sang lớp khác ca, khác giáo viên, hay nhảy khoá thì đổi ở đây.</div>';
+
+  if(!ds.length){
+    h += '<div style="margin-top:12px;">' + emptyBox('👤', 'Lớp này không còn em nào mở hồ sơ') + '</div>';
+  } else {
+    h += '<div class="row" style="align-items:center;gap:10px;margin:12px 0 6px;">'
+      + '<label style="margin:0;display:flex;align-items:center;gap:7px;font-weight:600;">'
+      + '<input type="checkbox" ' + (soTick && soTick === ds.length - soDaCo ? 'checked' : '')
+      + ' onclick="clTickHet(this.checked)" style="width:17px;height:17px;"> Chọn tất cả</label>'
+      + '<span class="small muted" style="margin-left:auto;">Đang chọn <b>' + soTick
+      + '</b> / ' + (ds.length - soDaCo) + ' em</span></div>'
+      + '<div style="border:1px solid var(--vien-2);border-radius:10px;overflow:hidden;">';
+    h += ds.map(function(x, i){
+      const c = CS_TAI_PHI[x.cs] || CS_TAI_PHI[''];
+      return '<div class="list-row" style="align-items:flex-start;gap:10px;'
+        + (i % 2 ? 'background:var(--nen-2);' : '') + (x.daCo ? 'opacity:.55;' : '') + '">'
+        + '<input type="checkbox" ' + (clDangTick(x) ? 'checked ' : '') + (x.daCo ? 'disabled ' : '')
+        + 'onclick="clDoiTick(\'' + escJS(x.gd.id) + '\')" '
+        + 'style="width:17px;height:17px;margin-top:3px;flex-shrink:0;">'
+        + '<div style="min-width:0;flex:1;">'
+        + '<div><b>' + esc(x.hoTen) + '</b>'
+        + (x.tenTA ? ' <span class="small muted">· ' + esc(x.tenTA) + '</span>' : '') + '</div>'
+        + '<div style="margin-top:3px;"><span class="badge b-' + c.mau + '">' + esc(c.ten) + '</span>'
+        + (x.no > 0 ? ' <span class="badge b-danger">Còn nợ ' + fmtTien(x.no) + 'đ</span>' : '')
+        + (x.daCo ? ' <span class="badge b-ok">Đã có ở lớp đích</span>' : '')
+        + '</div>'
+        + (x.du ? '<div class="small muted" style="margin-top:2px;">Còn dư '
+            + fmtTien(x.du.tien) + 'đ mang theo — vào hồ sơ em bấm Áp dụng, '
+            + 'bảng này không tự trừ.</div>' : '')
+        + '</div></div>';
+    }).join('');
+    h += '</div>';
+    const soNo = ds.filter(function(x){ return !x.daCo && x.no > 0; }).length;
+    const soTuChoi = ds.filter(function(x){ return !x.daCo && x.cs === 'khong'; }).length;
+    const ghi = [];
+    if(soNo) ghi.push('<b>' + soNo + ' em còn nợ khoá ' + esc(lc.maLop) + '</b> — bỏ tích sẵn. '
+      + 'Chuyển sang lớp mới vẫn được, nợ cũ theo em sang, không mất; nhưng nên thu xong rồi hãy chuyển.');
+    if(soTuChoi) ghi.push('<b>' + soTuChoi + ' em phụ huynh đã từ chối</b> — bỏ tích sẵn.');
+    if(soDaCo) ghi.push('<b>' + soDaCo + ' em đã có hồ sơ ở lớp đích</b> — không tích lại được, '
+      + 'ghi danh hai lần là hai lần học phí.');
+    if(ghi.length) h += '<div class="small muted" style="margin-top:9px;line-height:1.7;">'
+      + ghi.join('<br>') + '</div>';
+  }
+
+  h += '<div class="row" style="gap:8px;margin-top:13px;">'
+    + '<button class="btn btn-block" onclick="closeModal()">Đóng</button>'
+    + '<button class="btn btn-primary btn-block"' + (soTick ? '' : ' disabled')
+    + ' onclick="chuyenLenLop()">Chuyển ' + soTick + ' em sang ' + esc(lm.maLop) + '</button></div>';
+  openModal(h);
+}
+
+/* Ghi thật. Đi qua ĐÚNG cửa taoDuLieuGhiDanh() như đường ghi danh từng em, nên
+   tiền sách, báo giá đã chốt và ngày vào lớp tính y hệt. KHÔNG tự áp dụng số dư
+   mang theo: đó là tiền của phụ huynh, phải có người bấm, và cửa đó đã có sẵn
+   ở hồ sơ từng em. */
+function chuyenLenLop(){
+  if(!canQuyen('chuyenLenLop')) return;
+  const lc = (lopList || []).find(function(x){ return x.id === lopNguonLenLop; });
+  const lm = (lopList || []).find(function(x){ return x.id === clLopDich; });
+  if(!lc || !lm){ showToast('Không tìm thấy lớp'); return; }
+  if(TT_LOP_NHAN_DUOC.indexOf(lm.trangThai) < 0){
+    showToast('Lớp ' + lm.maLop + ' đang "' + lm.trangThai + '" — không nhận học viên'); return; }
+  const chon = dsChuyenLenLop(lopNguonLenLop, clLopDich).filter(clDangTick);
+  if(!chon.length){ showToast('Chưa chọn em nào'); return; }
+  const soNo = chon.filter(function(x){ return x.no > 0; }).length;
+  const soTuChoi = chon.filter(function(x){ return x.cs === 'khong'; }).length;
+  if(!confirm('Chuyển ' + chon.length + ' em từ ' + lc.maLop + ' sang ' + lm.maLop + '?\n\n'
+      + 'Mỗi em được ghi danh vào lớp mới và PHÁT SINH HỌC PHÍ khoá mới.\n'
+      + 'Hồ sơ ở lớp cũ giữ nguyên, không bị khép.\n'
+      + (soNo ? '\n⚠️ ' + soNo + ' em trong số này CÒN NỢ khoá cũ. Nợ theo em sang, không mất.\n' : '')
+      + (soTuChoi ? '⚠️ ' + soTuChoi + ' em phụ huynh ĐÃ TỪ CHỐI học tiếp.\n' : '')
+      + '\nĐồng ý chuyển?')) return;
+  const canhBao = [];
+  const viec = chon.map(function(x){
+    const r = taoDuLieuGhiDanh(clLopDich, x.gd.hocVienId,
+      {ghiChu: 'Lên lớp từ ' + lc.maLop});
+    if(r.canhBao) canhBao.push(x.hoTen + ': ' + r.canhBao);
+    return db.collection('fcv_ghidanh').add(r.data);
+  });
+  Promise.all(viec).then(function(){
+    closeModal();
+    showToast('✅ Đã chuyển ' + chon.length + ' em sang ' + lm.maLop
+      + (canhBao.length ? ' · ' + canhBao.length + ' em tính theo mức lớp' : ''));
+    logAct('Lên lớp: chuyển ' + chon.length + ' em từ ' + lc.maLop + ' sang ' + lm.maLop
+      + ' — ' + chon.map(function(x){ return x.hoTen; }).join(', ')
+      + (soNo ? ' (' + soNo + ' em còn nợ khoá cũ)' : '')
+      + (soTuChoi ? ' (' + soTuChoi + ' em PH đã từ chối)' : ''));
+    if(canhBao.length) showToast('⚠️ ' + canhBao[0]
+      + (canhBao.length > 1 ? ' và ' + (canhBao.length - 1) + ' em nữa' : ''));
+    return hoiDongLopCu(lopNguonLenLop, clLopDich,
+      chon.map(function(x){ return x.gd.hocVienId; }));
+  }).catch(fsErr);
+}
+
+/* Chuyển hết rồi thì hỏi có đóng lớp cũ không — có nút Để sau, KHÔNG tự đóng.
+   Còn em chưa chuyển thì không hỏi: đóng lớp lúc đó là bỏ rơi các em còn lại.
+
+   vuaChuyen: mã các em VỪA ghi danh xong. Bắt buộc phải truyền vào, không được
+   đọc lại ghiDanhList rồi tự suy. Firestore đẩy bản ghi mới về BẤT ĐỒNG BỘ, nên
+   ngay sau khi lệnh ghi xong thì ghiDanhList THƯỜNG CHƯA có các em vừa chuyển —
+   hàm sẽ thấy "vẫn còn người chưa chuyển" và im luôn, dù vừa chuyển hết cả lớp.
+   luuGhiDanh() đã vấp đúng chỗ này và phải gắn tạm bản ghi vào danh sách.
+   (01/12/2026) */
+function hoiDongLopCu(lopCuId, lopMoiId, vuaChuyen){
+  const lc = (lopList || []).find(function(x){ return x.id === lopCuId; });
+  if(!lc || lc.trangThai === 'Đã kết thúc') return null;
+  const xong = {};
+  (vuaChuyen || []).forEach(function(id){ xong[id] = 1; });
+  const conLai = dsChuyenLenLop(lopCuId, lopMoiId).filter(function(x){
+    return !x.daCo && !xong[x.gd.hocVienId]; });
+  if(conLai.length) return null;
+  if(!hasPerm('suaLop')) return null;
+  openModal('<h3 style="margin:0 0 6px;">Đã chuyển hết học viên khỏi ' + esc(lc.maLop) + '</h3>'
+    + '<div class="small muted" style="line-height:1.7;">Không còn em nào ở ' + esc(lc.maLop)
+    + ' chưa chuyển. Đóng lớp thì lớp chuyển sang trạng thái <b>"Đã kết thúc"</b> và thôi hiện '
+    + 'trong danh sách lớp đang chạy. Chưa muốn đóng ngay cũng được — đóng sau ở màn chi tiết lớp.</div>'
+    + '<div class="row" style="gap:8px;margin-top:13px;">'
+    + '<button class="btn btn-block" onclick="closeModal()">Để sau</button>'
+    + '<button class="btn btn-primary btn-block" onclick="closeModal();dongLop(\''
+    + escJS(lopCuId) + '\')">Đóng lớp ' + esc(lc.maLop) + '</button></div>');
+  return null;
+}
+
+/* Khối "lên lớp" trên màn chi tiết lớp. Chuỗi rỗng khi lớp không có em nào và
+   cũng chưa mở lớp kế tiếp — không bày một khối chữ chỉ để nói "không có gì". */
+function khoiLenLop(lopId){
+  const l = (lopList || []).find(function(x){ return x.id === lopId; });
+  if(!l) return '';
+  if(!hasPerm('suaHocVien') && !hasPerm('suaLop')) return '';
+  const goiY = khoaKeTiepCuaLop(l);
+  const lopGoiY = goiY ? lopDangMoCuaKhoa(goiY) : [];
+  const siSo = siSoLop(lopId);
+  if(!siSo && !lopGoiY.length) return '';
+  const nut = [];
+  if(hasPerm('suaLop'))
+    nut.push('<button class="btn btn-sm btn-primary" onclick="moLopKeTiep(\'' + escJS(lopId)
+      + '\')">Mở lớp kế tiếp' + (goiY ? ' ' + esc(goiY) : '') + '</button>');
+  if(hasPerm('suaHocVien') && siSo)
+    nut.push('<button class="btn btn-sm' + (lopGoiY.length ? ' btn-primary' : '')
+      + '" onclick="moChuyenLenLop(\'' + escJS(lopId) + '\','
+      + (lopGoiY.length ? '\'' + escJS(lopGoiY[0].id) + '\'' : 'null')
+      + ')">Chuyển học viên sang ' + (lopGoiY.length ? esc(lopGoiY[0].maLop) : 'lớp có sẵn')
+      + '</button>');
+  if(!nut.length) return '';
+
+  let dong, phu, mau = '';
+  if(lopGoiY.length){
+    const daChuyen = siSo
+      ? dsChuyenLenLop(lopId, lopGoiY[0].id).filter(function(x){ return x.daCo; }).length : 0;
+    mau = 'background:var(--ok-bg);border-color:var(--ok);';
+    dong = 'Lớp ' + esc(lopGoiY[0].maLop) + ' đã mở · ' + esc(moTaLop(lopGoiY[0]));
+    phu = siSo
+      ? daChuyen + ' / ' + siSo + ' em của lớp này đã được chuyển sang. Còn '
+        + (siSo - daChuyen) + ' em chưa chuyển.'
+      : 'Lớp này không còn em nào mở hồ sơ.';
+  } else if(goiY){
+    dong = 'Khoá kế tiếp theo lộ trình là <b>' + esc(goiY) + '</b>';
+    phu = 'Chưa có lớp ' + esc(goiY) + ' nào đang mở hoặc sắp khai giảng. Mở lớp kế tiếp sẽ '
+      + 'điền sẵn mã lớp, nhóm chương trình, giáo viên, thứ và giờ học theo lớp này — '
+      + 'chỉ cần điền ngày khai giảng.';
+  } else {
+    dong = 'Lộ trình chưa khai khoá sau cho mã lớp này';
+    phu = 'Lớp luyện thi thường học xong là hết. Nếu thật sự có khoá tiếp theo thì vẫn mở được — '
+      + 'phần mềm điền sẵn theo lớp này, tự gõ mã lớp. Hoặc khai lộ trình ở '
+      + 'Hệ thống → Tham số để lần sau tự điền.';
+  }
+  return '<div style="padding:11px 12px;border-radius:10px;background:var(--nen-2);'
+    + 'border:1px solid var(--vien-2);' + mau + 'margin-bottom:12px;">'
+    + '<div><b>' + dong + '</b></div>'
+    + '<div class="small muted" style="margin-top:3px;line-height:1.7;">' + phu + '</div>'
+    + '<div class="row wrap" style="gap:7px;margin-top:9px;justify-content:flex-start;">'
+    + nut.join('') + '</div></div>';
 }
 
 /* Một dòng học viên trong màn Tái đăng ký */
@@ -28318,30 +28881,159 @@ function thongKeGiaoVien(gv){
 }
 let gvTim = '';
 function doiTimGV(){ gvTim = $('gvTim') ? $('gvTim').value : ''; render(); }
-function viewGiaoVien(){
-  /* Phát hiện tên giáo viên gõ tay chưa có trong danh mục */
-  const tenTrongLop = [];
-  lopList.forEach(function(l){
-    if(l.gvId) return;
-    const t = (l.gvPhuTrach||'').trim();
-    if(!t) return;
-    if(giaoVienList.some(function(g){ return stripDia(g.tenGoi||g.hoTen)===stripDia(t); })) return;
-    if(!tenTrongLop.some(function(x){ return stripDia(x)===stripDia(t); })) tenTrongLop.push(t);
-  });
 
+/* MỘT CỬA cho câu hỏi "tên giáo viên nào đang gõ tay trong lớp mà chưa có trong
+   danh mục". Trước V1.58.0 có HAI chỗ tự đi gom danh sách này — màn Giáo viên và
+   themNhanhGiaoVien — nên thêm một điều kiện ở chỗ này là chỗ kia lệch ngay.
+   Trả về một mảng, mỗi phần tử là MỘT TÊN:
+     {ten, lop:[{id, maLop, trangThai}], dangChay, ganGiong}
+   · lop      : những lớp đang gõ tên đó — để người đọc biết phải sửa ở đâu.
+   · dangChay : có lớp nào còn 'Đang học' không. Không có thì rất có thể đây chỉ
+                là vết gõ cũ ở lớp đã đóng, dựng hồ sơ giáo viên mới là sai.
+   · ganGiong : tên trong danh mục chỉ khác dấu chấm hoặc khoảng trắng. Với mắt
+                người "Ms Quỳnh" và "Ms. Quỳnh" là một người, với hệ thống là hai.
+                Phải nói ra, vì bấm "Đưa vào danh mục" lúc đó là chẻ giờ dạy của
+                một người thành hai hồ sơ — đúng cái việc cảnh báo muốn ngăn.
+   Tên đã bỏ qua (settings.gvBoQua) KHÔNG trả về: học vụ xác nhận xong thì cảnh
+   báo phải im, cảnh báo không tắt được là cảnh báo bị bỏ qua cả cụm. (27/11/2026) */
+function tenGvGoTay(){
+  const boQua = {};
+  (settings.gvBoQua || []).forEach(function(t){
+    const k = stripDia(String(t || '').trim()); if(k) boQua[k] = 1; });
+  /* Khoá so gần: bỏ dấu rồi bỏ hết thứ không phải chữ/số, nên "Ms. Quỳnh" và
+     "Ms Quỳnh" về cùng một khoá. KHÔNG dùng khoá này để lọc trùng — lọc trùng
+     vẫn theo stripDia như cũ, vì hai tên khác dấu chấm là hai bản ghi khác nhau
+     thật; khoá gần chỉ để NÓI RA sự nghi ngờ cho người đọc tự quyết. */
+  function khoaGan(x){ return stripDia(String(x || '')).replace(/[^a-z0-9]/g, ''); }
+  const dmDung = {}, dmGan = {};
+  (giaoVienList || []).forEach(function(g){
+    const ten = g.tenGoi || g.hoTen || '';
+    if(!ten) return;
+    dmDung[stripDia(ten)] = 1;
+    const k = khoaGan(ten);
+    if(k && !dmGan[k]) dmGan[k] = ten;
+  });
+  const theoTen = {}, thuTu = [];
+  (lopList || []).forEach(function(l){
+    if(l.gvId) return;
+    const t = (l.gvPhuTrach || '').trim();
+    if(!t) return;
+    const k = stripDia(t);
+    if(dmDung[k] || boQua[k]) return;
+    if(!theoTen[k]){
+      theoTen[k] = {ten: t, lop: [], dangChay: false, ganGiong: dmGan[khoaGan(t)] || ''};
+      thuTu.push(k);
+    }
+    theoTen[k].lop.push({id: l.id, maLop: l.maLop || '(chưa có mã)',
+      trangThai: l.trangThai || '(chưa rõ trạng thái)'});
+    if(l.trangThai === 'Đang học') theoTen[k].dangChay = true;
+  });
+  return thuTu.map(function(k){ return theoTen[k]; });
+}
+
+/* Khối cảnh báo trên màn Giáo viên. Mỗi tên một dòng, mỗi dòng ba lối ra.
+   Trả về chuỗi rỗng khi không còn tên nào VÀ không có tên nào đang bỏ qua —
+   không bày ra một khối chữ chỉ để nói "không có gì". */
+function khoiTenGoTay(){
+  const ds = tenGvGoTay();
+  const soBoQua = (settings.gvBoQua || []).length;
+  const dongBoQua = soBoQua
+    ? '<span class="small muted">' + soBoQua + ' tên đang bỏ qua · '
+      + '<a href="#" onclick="xemDsBoQuaGV();return false;">xem lại</a></span>' : '';
+  if(!ds.length)
+    return dongBoQua ? '<div class="card">' + dongBoQua + '</div>' : '';
+  const sua = hasPerm('quanLyGiaoVien');
+  let h = '<div class="card" style="border-color:var(--warn);">'
+    + '<div class="small" style="color:var(--warn-ink);"><b>⚠️ ' + ds.length
+    + ' tên giáo viên đang gõ tay trong lớp, chưa có trong danh mục</b><br>'
+    + 'Với hệ thống thì "Ms Quỳnh" và "Ms. Quỳnh" là hai người khác nhau — giờ dạy bị tách đôi.</div>';
+  h += ds.map(function(x){
+    /* Mã lớp nào cũng bấm được, vì nút "Sửa trong lớp" chỉ mở được MỘT lớp.
+       Có một lớp thì hai đường trùng nhau; có nhiều lớp thì nút mở lớp đầu và
+       người dùng bấm đúng mã mình cần — thà nói rõ còn hơn mở im một lớp
+       không phải lớp người ta đang nghĩ tới. */
+    const dsLop = x.lop.map(function(l){
+      return (sua ? '<a href="#" onclick="formLop(\'' + escJS(l.id) + '\');return false;">'
+                     + esc(l.maLop) + '</a>' : esc(l.maLop))
+        + ' · ' + (l.trangThai === 'Đang học'
+            ? '<span style="color:var(--ok);">Đang học</span>' : esc(l.trangThai));
+    }).join('<br>');
+    return '<div style="margin-top:10px;padding:10px 11px;border-radius:9px;'
+      + 'background:var(--nen-2);border:1px solid var(--vien-2);">'
+      + '<div><b>' + esc(x.ten) + '</b></div>'
+      + '<div class="small muted" style="margin-top:3px;line-height:1.7;">'
+      + x.lop.length + ' lớp: ' + dsLop + '</div>'
+      + (x.dangChay ? ''
+         : '<div class="small muted" style="margin-top:3px;">Không lớp nào đang chạy — có thể chỉ là lỗi gõ cũ.</div>')
+      + (x.ganGiong
+         ? '<div class="small" style="margin-top:3px;color:var(--warn-ink);">⚠️ Danh mục đã có <b>'
+           + esc(x.ganGiong) + '</b> — nhiều khả năng cùng một người. Nên sửa trong lớp, đừng tạo thêm.</div>'
+         : '')
+      /* .row mặc định là space-between — ba nút sẽ bị giãn ra hai đầu, trông
+         như ba việc rời nhau. Ba nút này là ba lựa chọn CHO CÙNG MỘT TÊN nên
+         phải nằm liền nhau; ép flex-start. (Đo bằng trình duyệt, không đoán.) */
+      + (sua ? '<div class="row wrap" style="gap:7px;margin-top:8px;justify-content:flex-start;">'
+          + '<button class="btn btn-sm btn-primary" onclick="formLop(\'' + escJS(x.lop[0].id) + '\')">Sửa trong lớp</button>'
+          + '<button class="btn btn-sm" onclick="formGiaoVien(null,\'' + escJS(x.ten) + '\')">Đưa vào danh mục</button>'
+          + '<button class="btn btn-sm" onclick="boQuaTenGV(\'' + escJS(x.ten) + '\')">Bỏ qua</button>'
+          + '</div>' : '')
+      + '</div>';
+  }).join('');
+  h += '<div class="row wrap" style="gap:8px;margin-top:12px;align-items:center;justify-content:space-between;">'
+    + (sua ? '<button class="btn btn-sm" onclick="themNhanhGiaoVien()">Đưa tất cả vào danh mục</button>' : '<span></span>')
+    + (dongBoQua || '<span></span>')
+    + '</div></div>';
+  return h;
+}
+
+/* Bỏ qua một tên. Ghi vào fcv_settings/chung để cả Trung tâm thấy như nhau —
+   bỏ qua riêng từng máy thì người sau vẫn thấy cảnh báo cũ và xử lý lại một
+   việc đã xong. Bỏ qua KHÔNG xoá gì: tên vẫn nằm trong lớp, vẫn xem lại được. */
+function boQuaTenGV(ten){
+  if(!canQuyen('boQuaTenGV')) return;
+  const t = String(ten || '').trim();
+  if(!t){ showToast('Không rõ tên cần bỏ qua'); return; }
+  const cu = (settings.gvBoQua || []).slice();
+  if(cu.some(function(x){ return stripDia(String(x || '').trim()) === stripDia(t); })){
+    showToast('Tên này đã bỏ qua'); return; }
+  cu.push(t);
+  db.collection('fcv_settings').doc('chung').set({gvBoQua: cu}, {merge:true})
+    .then(function(){
+      showToast('Đã bỏ qua "' + t + '"');
+      logAct('Bỏ qua tên giáo viên gõ tay: ' + t);
+    }).catch(fsErr);
+}
+function thoiBoQuaGV(ten){
+  if(!canQuyen('thoiBoQuaGV')) return;
+  const t = String(ten || '').trim();
+  if(!t){ showToast('Không rõ tên cần theo dõi lại'); return; }
+  const moi = (settings.gvBoQua || []).filter(function(x){
+    return stripDia(String(x || '').trim()) !== stripDia(t); });
+  db.collection('fcv_settings').doc('chung').set({gvBoQua: moi}, {merge:true})
+    .then(function(){
+      closeModal(); showToast('Đã theo dõi lại "' + t + '"');
+      logAct('Theo dõi lại tên giáo viên gõ tay: ' + t);
+    }).catch(fsErr);
+}
+function xemDsBoQuaGV(){
+  const ds = (settings.gvBoQua || []);
+  if(!ds.length){ showToast('Chưa bỏ qua tên nào'); return; }
+  const sua = hasPerm('quanLyGiaoVien');
+  openModal('<h3>Tên giáo viên đang bỏ qua</h3>'
+    + '<div class="small muted">Những tên này vẫn gõ tay trong lớp nhưng đã xác nhận không cần đưa vào danh mục. '
+    + 'Giờ dạy của các lớp đó KHÔNG được thống kê theo giáo viên.</div>'
+    + ds.map(function(t){
+        return '<div class="list-row"><div style="min-width:0;flex:1;"><b>' + esc(t) + '</b></div>'
+          + (sua ? '<button class="btn btn-sm" onclick="thoiBoQuaGV(\'' + escJS(t) + '\')">Theo dõi lại</button>' : '')
+          + '</div>'; }).join('')
+    + '<button class="btn btn-block" style="margin-top:12px;" onclick="closeModal()">Đóng</button>');
+}
+function viewGiaoVien(){
   let h = '<div class="card"><div class="row wrap"><div><h3 style="margin:0;">Giáo viên</h3>'
     + '<div class="small muted" style="margin-top:4px;">Chọn giáo viên từ danh mục thay vì gõ tay, để thống kê giờ dạy và đúng giờ không bị lệch</div></div>'
     + (hasPerm('quanLyGiaoVien')?'<button class="btn btn-primary" onclick="formGiaoVien()">+ Thêm giáo viên</button>':'')+'</div></div>';
 
-  if(tenTrongLop.length){
-    h += '<div class="card" style="border-color:var(--warn);"><div class="small" style="color:var(--warn-ink);">'
-      + '<b>⚠️ '+tenTrongLop.length+' tên giáo viên đang gõ tay trong lớp, chưa có trong danh mục:</b><br>'
-      + esc(tenTrongLop.join(', '))
-      + '<br>Với hệ thống thì "Ms Quỳnh" và "Ms. Quỳnh" là hai người khác nhau. Đưa vào danh mục để số liệu chuẩn.</div>'
-      + (hasPerm('quanLyGiaoVien')
-         ? '<button class="btn btn-sm btn-primary" style="margin-top:9px;" onclick="themNhanhGiaoVien()">Đưa tất cả vào danh mục</button>':'')
-      + '</div>';
-  }
+  h += khoiTenGoTay();
 
   const timGV = stripDia(gvTim||'').trim();
   const dsGV = giaoVienList.filter(function(g){
@@ -28371,9 +29063,14 @@ function viewGiaoVien(){
   h += '</div>';
   return h;
 }
-function formGiaoVien(id){
+/* tenSan: tên đang gõ tay trong lớp, điền sẵn vào "Tên gọi trong lớp" để NGƯỜI
+   DÙNG tự chọn trạng thái và bổ sung chuyên môn. Trước V1.58.0 nút thêm nhanh
+   ghi mặc định 'Đang dạy' cho mọi tên, kể cả tên chỉ xuất hiện ở lớp đã kết
+   thúc. Chỉ điền tenGoi, KHÔNG điền hoTen: "Ms Quỳnh" là tên gọi trong lớp,
+   không phải họ tên đầy đủ — luuGiaoVien đã tự lấy tenGoi khi hoTen để trống. */
+function formGiaoVien(id, tenSan){
   const g = id? giaoVienList.find(function(x){ return x.id===id; }) : null;
-  const v = g || {trangThai:'Đang dạy'};
+  const v = g || {trangThai:'Đang dạy', tenGoi: String(tenSan||'').trim()};
   openModal('<h3>'+(g?'Sửa giáo viên':'Thêm giáo viên')+'</h3>'
     +'<label>Tên gọi trong lớp</label><input id="mGVTenGoi" value="'+esc(v.tenGoi||'')+'" placeholder="VD: Ms Quỳnh">'
     +'<div class="small muted">Đây là tên hiển thị trên danh mục lớp và báo cáo.</div>'
@@ -28413,16 +29110,24 @@ function xoaGiaoVien(id, btn){
 }
 function themNhanhGiaoVien(){
   if(!hasPerm('quanLyGiaoVien')){ showToast('Bạn không có quyền'); return; }
-  const ten = [];
-  lopList.forEach(function(l){
-    if(l.gvId) return;
-    const t = (l.gvPhuTrach||'').trim();
-    if(!t) return;
-    if(giaoVienList.some(function(g){ return stripDia(g.tenGoi||g.hoTen)===stripDia(t); })) return;
-    if(!ten.some(function(x){ return stripDia(x)===stripDia(t); })) ten.push(t);
-  });
+  /* Lấy từ MỘT CỬA tenGvGoTay() — trước đây hàm này tự gom lại một lần nữa,
+     nên tên đã bỏ qua vẫn bị nút "Đưa tất cả" kéo vào danh mục. */
+  const ds = tenGvGoTay();
+  const ten = ds.map(function(x){ return x.ten; });
   if(!ten.length){ showToast('Không có tên nào cần thêm'); return; }
-  if(!confirm('Đưa '+ten.length+' tên vào danh mục giáo viên?\n'+ten.join(', ')+'\n\nCác lớp đang dùng tên đó sẽ được gắn với giáo viên tương ứng.')) return;
+  /* Câu xác nhận nói ĐÚNG những gì sẽ ghi: đường nhanh này không hỏi trạng
+     thái từng người nên ghi mặc định 'Đang dạy'. Ai cần đặt khác thì dùng nút
+     "Đưa vào danh mục" của từng dòng. Và nói ra những tên đang nghi trùng, vì
+     thêm một tên gần giống là chẻ giờ dạy của một người thành hai hồ sơ. */
+  const nghiTrung = ds.filter(function(x){ return x.ganGiong; });
+  if(!confirm('Đưa '+ten.length+' tên vào danh mục giáo viên?\n'+ten.join(', ')
+      +'\n\nTất cả sẽ ghi trạng thái "Đang dạy", chuyên môn và điện thoại để trống.'
+      +'\nCác lớp đang dùng tên đó sẽ được gắn với giáo viên tương ứng.'
+      + (nghiTrung.length
+         ? '\n\n⚠️ '+nghiTrung.length+' tên nghi trùng với người đã có trong danh mục:\n'
+           + nghiTrung.map(function(x){ return '· '+x.ten+' ↔ '+x.ganGiong; }).join('\n')
+           + '\nNhững tên này nên sửa trong lớp thay vì thêm mới.'
+         : ''))) return;
   const viec = ten.map(function(t){
     return db.collection('fcv_giaovien').add({tenGoi:t, hoTen:t, chuyenMon:'', sdt:'',
       trangThai:'Đang dạy', ghiChu:'Tạo tự động từ danh mục lớp'});
