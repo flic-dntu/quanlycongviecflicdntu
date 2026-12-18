@@ -4,6 +4,63 @@
  File: QuanLyCongViec-FLIC-V1.0.0.html
  Phiên bản: V1.45.0   |   Ngày: 25/11/2026
 ------------------------------------------------------------------
+ V1.61.0 – 18/12/2026 – ĐỢT A: CHẶN GỐC, KHÔNG VÁ TỪNG CHỖ
+
+ V1.60.0 vá đúng một nút. Rà soát mười lĩnh vực ngay sau đó cho thấy
+ cùng một cấu trúc lỗi nằm ở khắp nơi:
+
+   · 89 lệnh ghi dữ liệu trong phần mềm
+   · 6 chỗ có khoá nút khi đang ghi
+   · 7 form đo thật đều sinh bản ghi đôi khi bấm hai lần
+
+ Ba đặc điểm luôn đi cùng nhau:
+   1. phép chặn trùng đọc mảng do Firestore đẩy về BẤT ĐỒNG BỘ —
+      ngay sau lệnh ghi, mảng đó chưa có bản vừa ghi;
+   2. nút không khoá sau cú bấm đầu;
+   3. cửa sổ chỉ đóng trong .then(), nên mạng chậm thì nút vẫn còn đó.
+
+ Chữa được một đặc điểm là chặn được phần lớn. Bản này chữa số 2 bằng
+ MỘT CỬA dùng chung, và chữa số 1 ở chỗ nặng nhất là điểm danh.
+
+ VÌ SAO KHOÁ TỰ MỞ SAU 15 GIÂY: một lệnh ghi treo giữa chừng mà khoá
+ không mở thì nút chết hẳn tới khi tải lại trang, và người dùng sẽ
+ tưởng đã lưu xong. Thà cho bấm lại sau 15 giây còn hơn khoá chết —
+ 15 giây dài hơn mọi lần ghi thật, ngắn hơn mức làm người ta bỏ cuộc.
+
+ BÀI HỌC GIỮ LẠI: khi một lỗi được tìm thấy, câu hỏi tiếp theo không
+ phải "sửa chỗ này thế nào" mà "cấu trúc gây ra nó còn ở đâu nữa".
+ V1.60.0 trả lời câu thứ nhất và dừng lại. Bảy form kia đã hỏng sẵn
+ từ trước, chỉ là chưa ai bấm hai lần đúng lúc mạng chậm.
+
+------------------------------------------------------------------
+ V1.60.0 – 18/12/2026 – DỌN HỒ SƠ TRÙNG VÀ CHẶN BẤM HAI LẦN
+
+ Sáng 18/12/2026 Học vụ báo: mở lớp khoá mới, thao tác lúc mạng lag,
+ bấm hai lần. Lớp SB hiện sĩ số 35 trong khi danh sách đúng 18 em.
+
+ HAI LỖI CHỒNG LÊN NHAU, cả hai đều là lỗi của bản V1.59.0:
+
+ 1. chuyenLenLop() không khoá nút sau cú bấm đầu.
+ 2. Phép chặn trùng dựa vào ghiDanhList — mảng do onSnapshot của
+    Firestore cập nhật BẤT ĐỒNG BỘ. Ngay sau lệnh ghi nó chưa có bản
+    vừa ghi, nên lần bấm thứ hai thấy "chưa ai được chuyển".
+
+ Điều đáng nói: chú thích của chính hàm hoiDongLopCu() trong V1.59.0
+ đã mô tả đúng cơ chế số 2 và đã chặn ở đó — nhưng không ai hỏi tiếp
+ "vậy chỗ GHI có dính không". Biết một nửa rồi dừng lại.
+
+ LỖI THỨ BA LỘ RA KHI TRUY: siSoLop() đếm BẢN GHI, hocVienCuaLop()
+ đếm ĐẦU NGƯỜI. Hai hàm cùng trả lời "lớp này bao nhiêu em" bằng hai
+ con số, đặt cạnh nhau trên cùng một màn hình suốt nhiều tháng. Danh
+ sách gộp nên 17 hồ sơ thừa VÔ HÌNH với người dùng — chỉ màn Công nợ
+ thấy, và nó lặng lẽ tính tiền hai lần cho mỗi em.
+
+ BÀI HỌC GIỮ LẠI: một phép chặn đọc dữ liệu BẤT ĐỒNG BỘ không phải
+ là phép chặn. Nó chỉ đúng khi không có ai vội. Và khi hai hàm cùng
+ trả lời một câu hỏi, cái nguy hiểm không phải là chúng khác nhau —
+ mà là màn hình bày cả hai ra cạnh nhau và không ai thấy lạ.
+
+------------------------------------------------------------------
  V1.59.0 – 01/12/2026 – LÊN LỚP THEO LỘ TRÌNH
 
  Ban Giám đốc hỏi: "đã giải quyết được vấn đề tự động đổ học viên từ
@@ -2938,6 +2995,10 @@
      một DANH SÁCH DỌC trong cột trái; quy tắc lưới dưới đây mà lọt lên trên
      ngưỡng là vỡ hẳn cột trái. */
   @media(max-width:999px){
+    /* CỘT PHỤ CỦA BẢNG, ẨN TRÊN MÀN HẸP. Chỉ dùng cho cột mà con số đã có ở
+       chỗ khác trên cùng màn — ẩn một con số không có ở đâu khác là giấu
+       thông tin, không phải sắp xếp lại. */
+    .ancot-dt{display:none;}
     /* 12 tab, 2 hàng × 6 — hiện hết, không giấu cái nào sau thanh cuộn */
     .tabbar{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
       background:var(--vien);overflow-x:visible;}
@@ -3427,10 +3488,33 @@ let db = null, storage = null;
    2. Thêm một mục vào LICH_SU_PHIEN_BAN (ghi rõ sửa gì, vì sao)
    3. Cập nhật khối chú thích bàn giao ở đầu file
    4. Đặt tên file tải về kèm số phiên bản mới                        */
-const PHIEN_BAN = 'V1.59.0';
+const PHIEN_BAN = 'V1.61.0';
 const NGAY_PHIEN_BAN = '25/11/2026';
 
 const LICH_SU_PHIEN_BAN = [
+  {v:'V1.61.0', ngay:'18/12/2026', muc:[
+    {loai:'Sửa lỗi', nd:'CHẶN BẤM HAI LẦN Ở MỌI CỬA GHI CHÍNH, KHÔNG CHỈ Ở NÚT CHUYỂN LỚP. Sự cố lớp SB sáng 18/12 được vá ở V1.60.0, nhưng rà soát sau đó cho thấy cùng một cấu trúc lỗi lặp ở nhiều nơi: toàn phần mềm có 89 lệnh ghi mà chỉ 6 chỗ khoá nút. Đo thật trên trình duyệt với mạng chậm và hai cú bấm cách nhau 0,15 giây: bảy form khác đều sinh bản ghi đôi — Học viên, Lớp, Giáo viên, Chi phí quảng cáo, Giấy đề nghị in, Lệ phí cấp độ, Nạp lệ phí mặc định. Nặng nhất là ĐIỂM DANH: lưu hai lần sinh hai buổi học cùng lớp cùng ngày, bảng buổi dạy đếm hai, thanh toán giảng dạy trả tiền hai buổi. Nay có một cửa chặn chung batDauGhi/xongGhi: lệnh ghi nào đang chạy thì lần bấm sau bị từ chối kèm lời nhắc, và khoá tự mở sau 15 giây để một lệnh treo không làm chết nút.'},
+    {loai:'Sửa lỗi', nd:'ĐIỂM DANH KHÔNG CÒN TIN VÀO DANH SÁCH CHƯA KỊP CẬP NHẬT. Chốt chặn trùng buổi học đọc buoiHocList — mảng do Firestore đẩy về chậm hơn lệnh ghi — nên lần bấm thứ hai thấy chưa có buổi nào. Nay phần mềm nhớ ngay buổi vừa ghi trong phiên làm việc, không chờ Firestore, đúng cách đã dùng cho nút chuyển lớp.'},
+    {loai:'Sửa lỗi', nd:'CHỐT MỞ LỚP THÔI CẤP CÙNG MỘT MÃ CHO MỌI EM. Hàm sinh mã học viên đọc danh sách để tìm số lớn nhất, nhưng cả lô chạy cùng lúc nên mọi em đọc chung một danh sách cũ: chốt mở lớp 12 em tạo ra 12 hồ sơ cùng mã. Đo thật: 6 em chờ xếp lớp nhận đúng một mã HV0137. Nay đếm tăng dần trong lô, đúng cách nhánh nhập Excel đã làm từ trước và đã ghi rõ lý do trong mã — bài học đó chưa được mang sang.'},
+    {loai:'Mới', nd:'MÀN "RÀ DỮ LIỆU TRÙNG" trong Hệ thống → Dữ liệu, dò cả BA loại. Ghi danh trùng (tính học phí nhiều lần) có nút Dọn. BUỔI HỌC trùng — cùng lớp cùng ngày, mỗi bản thừa là một buổi dạy phải TRẢ TIỀN — và THÍ SINH trùng — cùng kỳ thi cùng người, mỗi bản thừa là một suất lệ phí và một phôi — thì chỉ chỉ đích danh kèm việc phải làm, KHÔNG có nút xoá: xoá một buổi dạy là đụng vào tiền đã trả cho giáo viên, việc đó phải do người ký duyệt quyết chứ không phải một cái nút. Ban Giám đốc hỏi "làm sao biết hai loại này có trùng không" — nay phần mềm tự trả lời.'},
+
+    {loai:'Sửa lỗi', nd:'BỐN CHỖ TIỀN BÁO SAI SỐ. (1) Lớp chưa ai nhập học phí: phép so "đã thu ≥ phải đóng" thành 0 ≥ 0 nên MỌI em mang nhãn "Đã đóng" với công nợ 0đ — cả lớp rơi khỏi danh sách đi đòi, không một dấu hiệu nào, dù phần mềm BIẾT là nó không biết. Nay là "Chưa xác định". (2) Phiếu xuất sách điền giá NHẬP KHO vào chỗ tiền thu của học viên: sách nhập 85.000đ bán 180.000đ thì mỗi em hụt 95.000đ. (3) Em đã được duyệt MIỄN 100% tiền sách còn tệ hơn — khoản miễn ghi theo giá bán, nghĩa vụ tụt xuống giá nhập, dư 95.000đ miễn vượt mức không hiện ở sổ nào. (4) Gói trả trước: bấm "Ghi thu vào sổ" lần hai trong lúc mạng chậm ghi HAI bút toán, doanh thu tăng khống đúng số tiền gói — một gói 7.800.000đ đo ra 7.800.000đ khống.'},
+
+    {loai:'Sửa lỗi', nd:'BỐN CHỖ BÁO CÁO NÓI SAI. (1) Dòng "Tổng thu học phí" thật ra cộng cả tiền sách và lệ phí thi — ai đối chiếu sổ học phí cũng thấy lệch mà không biết lệch ở đâu; nay là "Tổng thu mọi khoản" kèm dòng tách riêng phần học phí. (2) "Học viên nghỉ" gộp cả BẢO LƯU (em sẽ quay lại) và CHUYỂN LỚP (em vẫn đang học): 1 em bỏ học báo thành 3, tỷ lệ rơi rụng trình Ban Giám đốc gấp ba lần sự thật; nay ba ô riêng. (3) Lớp đang học, Tổng sĩ số, Sĩ số TB và Công nợ là số của HÔM NAY nhưng nằm lẫn dưới tiêu đề "Báo cáo tháng 9"; nay tách thành khối riêng ghi rõ ngày. (4) Báo cáo ngày đã đóng dấu "✔ Đã chốt" vẫn TÍNH LẠI từ dữ liệu hiện tại — bộ số đã chốt vẫn lưu trong cơ sở dữ liệu suốt mà không ai đọc, nên tờ đã ký và tờ in hôm nay là hai bộ số khác nhau; nay bày số đã chốt, và nếu dữ liệu đổi sau khi chốt thì liệt kê rõ chỉ tiêu nào lệch, chốt bao nhiêu, nay bao nhiêu.'},
+
+    {loai:'Sửa lỗi', nd:'VIỆC GIAO CHO NGƯỜI NGOÀI KẸT VĨNH VIỄN. Chọn chủ trì là "người ngoài" (bên thiết kế thuê, nhà in) thì phần mềm lưu mã chủ trì rỗng, nên phép kiểm "có phải chủ trì không" không đúng với BẤT KỲ tài khoản nào — việc nằm lại thành một dòng quá hạn không ai gỡ được. Nay người giao việc, rồi người xác nhận, rồi người phê duyệt đứng tên thay được. Phần mềm cũng bắt đầu lưu MÃ người giao chứ không chỉ họ tên.'},
+
+    {loai:'Mới', nd:'TRẠNG THÁI NGHỈ VIỆC CHO TÀI KHOẢN. Trước đây đăng nhập không kiểm trạng thái nào cả, nên người đã nghỉ vẫn vào được cho tới khi bị XOÁ tài khoản — mà xoá thì mất luôn tên họ trên mọi việc đã duyệt, phiếu đã ký và nhật ký cũ, tức là để chặn một người phải phá dấu vết của chính người đó. Nay đặt "Đã nghỉ việc" là chặn đăng nhập và thôi hiện trong ô chọn người duyệt, hồ sơ giữ nguyên. Việc CŨ đang trỏ vào người đã nghỉ thì vẫn giữ tên họ trong ô, không lặng lẽ đổi sang người khác.'},
+
+    {loai:'Mới', nd:'UỶ QUYỀN DUYỆT KHI VẮNG MẶT, nhập ngay trên form Tài khoản. Bộ máy này đã nằm trong phần mềm từ lâu và chạy đúng, nhưng KHÔNG CÓ MÀN NÀO ghi được ba trường của nó, nên chưa ai dùng được — người duyệt đi vắng là việc đứng lại, không đường vòng. Khác với ô "Người bàn giao" vốn chỉ là khai báo tổ chức: uỷ quyền ở đây thật sự chuyển quyền bấm duyệt trong khoảng ngày đã chọn, hết ngày tự thôi, và nhật ký ghi rõ ai bấm thay cho ai. Phần mềm chặn ba cái bẫy: tự khoá chính tài khoản đang dùng, uỷ quyền cho chính mình, và khoảng ngày ngược (uỷ quyền không bao giờ có hiệu lực mà màn hình vẫn hiện như đã xong).'},
+
+    {loai:'Sửa lỗi', nd:'BA CHỖ QUY TRÌNH ĐỨNG LẠI KHÔNG AI BIẾT. (1) Hoàn phí bước 1 "Chờ Học vụ xác nhận" không nằm trong hàng chờ của ai: Kế toán lập phiếu xong, phiếu nằm im, Học vụ không có một dòng nhắc nào, phụ huynh chờ. Nay có hàng đợi riêng. (2) Phiếu xuất kho do chính người giữ quyền kho lập: chốt "người lập không tự duyệt" là đúng, nhưng khi chỉ còn MỘT người giữ quyền thì nó thành cánh cửa khoá cả hai chiều và phiếu nằm chết. Nay phiếu bỏ qua bước Hành chính, trình thẳng Ban Giám đốc — vẫn đủ hai người nhìn, không ai tự duyệt phiếu của mình. (3) Chủ trì và người phê duyệt là cùng một người thì đóng việc thẳng, không dấu hiệu nào. Nay cửa giao việc hỏi lại, và lúc đóng thì nhật ký việc lẫn nhật ký chung đều đóng dấu TỰ DUYỆT để Ban Giám đốc hậu kiểm.'}
+  ]},
+  {v:'V1.60.0', ngay:'18/12/2026', muc:[
+    {loai:'Sửa lỗi', nd:'CHẶN BẤM HAI LẦN KHI CHUYỂN HỌC VIÊN LÊN LỚP. Sáng 18/12/2026 Học vụ bấm nút chuyển lớp hai lần lúc mạng chậm: lớp có 18 em nhưng sinh ra 35 hồ sơ ghi danh. Nguyên nhân kép — nút không khoá lại sau cú bấm đầu, và phép kiểm "em này đã có ở lớp đích chưa" đọc danh sách trong bộ nhớ mà Firestore CHƯA kịp đẩy bản vừa ghi về, nên lần bấm thứ hai thấy chưa ai được chuyển. Nay nút tự khoá trong lúc đang ghi, và phần mềm nhớ ngay những em vừa chuyển để lần bấm sau không ghi lại, không chờ Firestore.'},
+    {loai:'Mới', nd:'MÀN DỌN BẢN GHI GHI DANH TRÙNG. Một em có hai hồ sơ đang mở trong cùng một lớp là bị tính học phí hai lần. Nay Hệ thống có màn dò toàn bộ các lớp, bày từng em kèm CẢ HAI bản ghi đặt cạnh nhau — ghi lúc mấy giờ, ai ghi, đã thu bao nhiêu — để người dọn so rồi chọn bản giữ lại. Phần mềm chọn sẵn theo quy tắc: giữ bản ĐÃ CÓ TIỀN THU; cả hai chưa thu thì giữ bản ghi trước. Xoá là xoá vĩnh viễn nên có câu xác nhận nói rõ xoá xong sĩ số và công nợ đổi bao nhiêu, và ghi nhật ký đủ tên từng em.'},
+    {loai:'Sửa lỗi', nd:'SĨ SỐ ĐẾM THEO ĐẦU HỌC VIÊN, KHÔNG THEO BẢN GHI. Ô "Sĩ số" đếm số hồ sơ ghi danh còn mở, còn danh sách học viên ngay bên dưới lại gộp theo đầu người — nên lớp 18 em có 35 hồ sơ thì ô Sĩ số hiện 35 mà danh sách hiện 18, và không ai hiểu vì sao. Con số 35 đó còn lan sang Tổng sĩ số, sĩ số so chuẩn và báo cáo. Nay cả hai cùng đếm đầu học viên. KHÔNG chỉ sửa con số: lớp nào có hồ sơ trùng đều hiện cảnh báo đỏ kèm nút dọn — sửa suông là biến hồ sơ thừa thành vô hình, nợ ma vẫn còn mà không còn ai thấy.'}
+  ]},
   {v:'V1.59.0', ngay:'01/12/2026', muc:[
     {loai:'Mới', nd:'LÊN LỚP THEO LỘ TRÌNH — BỎ VIỆC GHI DANH TỪNG EM MỘT. Trước đây đưa cả lớp SM0.3 lên SM1.1 phải làm ba việc tay: đóng lớp cũ, tạo lớp mới gõ lại toàn bộ thông tin, rồi TỪNG EM một mở form ghi danh và gõ tìm tên em đó trong toàn bộ danh sách học viên — lớp 15 em là 15 lượt. Nay ở màn chi tiết lớp có nút "Mở lớp kế tiếp": phần mềm lấy mã khoá sau từ lộ trình, điền sẵn nhóm chương trình, giáo viên, thứ, giờ học, số buổi và học phí theo lớp cũ, chỉ còn ngày khai giảng để điền. Lưu xong hiện ngay bảng chuyển học viên có ô tích.'},
     {loai:'Mới', nd:'BẢNG CHUYỂN NÓI RÕ TỪNG EM TRƯỚC KHI GHI DANH. Mỗi em một dòng kèm tình trạng tái đăng ký thật (PH đồng ý, Đã gửi thông báo, Hẹn lại, Chưa liên hệ, PH từ chối) và nhãn đỏ nếu còn nợ khoá cũ. Phần mềm tích sẵn những em phụ huynh ĐÃ đồng ý VÀ không còn nợ; em từ chối hoặc còn nợ thì bỏ tích sẵn nhưng VẪN hiện để người xếp lớp tự quyết. Nút ghi rõ số em đang tích. Phần mềm KHÔNG tự chuyển ai: ghi danh một em là phát sinh học phí khoá mới cho em đó, tự động đổ cả lớp là đi đòi tiền một khoá phụ huynh chưa nhận.'},
@@ -4640,6 +4724,18 @@ const THUMUC_ANH_BAOGIA_IN = 'anh_baogia_nhain';
    Khai ở đây, và ô chọn sinh ra TỪ đây.
    (Ban thẩm định 12/11/2026) */
 const TRANG_THAI_GOI = ['Chờ duyệt', 'Hiệu lực', 'Đã huỷ'];
+/* TRẠNG THÁI LÀM VIỆC CỦA TÀI KHOẢN (V1.61.0).
+   Trước đây không có trường này: doLogin() không kiểm trạng thái nào cả, nên
+   người đã nghỉ việc vẫn đăng nhập được cho tới khi bị XOÁ tài khoản. Mà xoá
+   thì mất luôn tên họ trên mọi việc đã duyệt, phiếu đã ký và dòng nhật ký cũ
+   — tức là để chặn một người, phải phá dấu vết của chính người đó.
+   Nay tách hai việc: chặn đăng nhập là trạng thái, giữ lịch sử là mặc định. */
+const TRANG_THAI_NHAN_SU = ['Đang làm việc', 'Đã nghỉ việc'];
+function dangLamViec(u){
+  /* Tài khoản cũ chưa có trường này thì coi là đang làm — không khoá cửa
+     hàng loạt chỉ vì dữ liệu cũ thiếu một trường. */
+  return !u || (u.trangThaiNS || 'Đang làm việc') !== 'Đã nghỉ việc';
+}
 const TRANG_THAI_GIAO_VIEN = ['Đang dạy', 'Ngừng dạy'];
 
 /* DL-18: cờ `nhapHangLoat` được ghi vào 6 nhóm dữ liệu, nhưng phần mềm chỉ
@@ -4959,7 +5055,7 @@ function dongKetQuaTim(khoa, soHien, soTong, donVi){
 const QUYEN_GHI = {
   /* Học vụ */
   luuLop:'suaLop', xoaLop:'suaLop',
-  chuyenLenLop:'suaHocVien',
+  chuyenLenLop:'suaHocVien', xoaGhiDanhTrung:'suaHocVien',
   luuHocVien:'suaHocVien', luuRa:'suaHocVien', luuGhiDanh:'suaHocVien',
   /* Cùng quyền với luuRa() — hàm đã GHI RA số dư này. Người bấm không gõ
      số, con số do phần mềm tính từ sổ thu. (Chỉ đạo 12/11/2026) */
@@ -5191,9 +5287,30 @@ function buocTiepCuaViec(v){
   if(v.trangThai === 'Chờ phê duyệt') return 'Hoàn thành';
   return '';
 }
+/* NGƯỜI THAY MẶT CHỦ TRÌ KHI CHỦ TRÌ LÀ NGƯỜI NGOÀI.
+   Chọn chủ trì là '__ngoai' (bên thiết kế thuê ngoài, đối tác in ấn…) thì
+   chuTriUserId lưu chuỗi rỗng, nên phép so "chuTriUserId === currentUser.id"
+   không bao giờ đúng với ai cả. Đo thật 18/12/2026: việc ở "Đang làm" mà
+   KHÔNG MỘT TÀI KHOẢN NÀO đẩy đi được — việc kẹt vĩnh viễn, nằm lại thành
+   một dòng quá hạn không ai gỡ được.
+   Người ngoài không có tài khoản thì phải có người TRONG nhà đứng tên thay.
+   Theo thứ tự: người lập việc, rồi người xác nhận, rồi người phê duyệt.
+   Ai trong ba người đó cũng biết việc, và ai cũng chịu trách nhiệm được. */
+function thayMatChuTriNgoai(v){
+  if(!v || !currentUser) return false;
+  if(!v.chuTriNgoai && v.chuTriUserId) return false;
+  if(v.chuTriUserId) return false;
+  /* Việc CŨ chỉ lưu tên người giao, không lưu mã — lùi về so tên để dữ liệu
+     đang chạy cũng gỡ được, nhưng ưu tiên mã vì tên có thể trùng. */
+  if(v.nguoiGiaoId) { if(thayMatDuocCho(v.nguoiGiaoId)) return true; }
+  else if(v.nguoiGiao && currentUser.hoTen === v.nguoiGiao) return true;
+  return thayMatDuocCho(v.xacNhanUserId)
+      || thayMatDuocCho(v.pheDuyetUserId);
+}
+
 function doiDuocViec(v, tt){
   if(!v || !currentUser) return false;
-  const laChuTri   = v.chuTriUserId === currentUser.id;
+  const laChuTri   = (v.chuTriUserId === currentUser.id) || thayMatChuTriNgoai(v);
   const laXacNhan  = thayMatDuocCho(v.xacNhanUserId);
   const laPheDuyet = thayMatDuocCho(v.pheDuyetUserId);
   /* Việc thường ngày (không mang mã quy trình, không có người duyệt): chủ trì
@@ -5586,6 +5703,14 @@ function doLogin(){
       return;
     }
     const d=khop[0];
+    /* NGƯỜI ĐÃ NGHỈ VIỆC KHÔNG VÀO ĐƯỢC NỮA. Chặn TRƯỚC khi so mật khẩu:
+       trả lời "mật khẩu sai" cho một tài khoản đã khoá là chỉ đường sai, họ
+       sẽ ngồi thử lại mãi thay vì đi hỏi Quản trị. (18/12/2026) */
+    if(!dangLamViec(d.data() || {})){
+      $('loginError').textContent = 'Tài khoản này đã được đánh dấu NGHỈ VIỆC nên '
+        + 'không đăng nhập được. Nếu đây là nhầm lẫn, nhờ Quản trị mở lại ở màn Tài khoản.';
+      return;
+    }
     /* V1.38.0 — TÀI KHOẢN CHƯA CÓ MẬT KHẨU: NÓI THẬT, KHÔNG NỚI CỬA.
 
        Bản cũ để nó rơi vào phép so bên dưới: undefined !== bất-cứ-gì, nên
@@ -5889,8 +6014,29 @@ function listenAll(){
 }
 
 /* ================= TÍNH TOÁN NGHIỆP VỤ ================= */
+/* SĨ SỐ = SỐ ĐẦU HỌC VIÊN, không phải số hồ sơ.
+   Tới V1.59.0 hàm này đếm BẢN GHI, còn hocVienCuaLop() ngay dưới đây đếm đầu
+   người — hai con số nằm cạnh nhau trên cùng màn chi tiết lớp. Ngày 18/12/2026
+   lớp SB có 18 em nhưng 35 hồ sơ (bấm nút chuyển lớp hai lần lúc mạng chậm):
+   ô Sĩ số hiện 35, danh sách hiện 18, và con số 35 lan sang Tổng sĩ số, sĩ số
+   so chuẩn, báo cáo tháng.
+   Đếm đầu người là nghĩa đúng của "sĩ số" ở mọi chỗ gọi hàm này.
+   KHÔNG dùng hàm này để phát hiện hồ sơ trùng — dùng soTrungLop(). (18/12/2026) */
 function siSoLop(lopId){
-  return ghiDanhList.filter(function(g){ return g.lopId===lopId && g.trangThai==='Đang học'; }).length;
+  const da = {};
+  (ghiDanhList || []).forEach(function(g){
+    if(g.lopId === lopId && g.trangThai === 'Đang học') da[g.hocVienId] = 1; });
+  return Object.keys(da).length;
+}
+/* Số HỒ SƠ còn mở của một lớp. Chỉ dùng để so với sĩ số mà phát hiện trùng —
+   đừng dùng làm sĩ số, đó đúng là lỗi vừa sửa ở trên. */
+function soBanGhiLop(lopId){
+  return (ghiDanhList || []).filter(function(g){
+    return g.lopId === lopId && g.trangThai === 'Đang học'; }).length;
+}
+/* Số hồ sơ THỪA của một lớp: 0 là sạch. */
+function soTrungLop(lopId){
+  return soBanGhiLop(lopId) - siSoLop(lopId);
 }
 /* Ghi danh đang học của một em trong một lớp */
 function ghiDanhCuaHocVien(hocVienId, lopId){
@@ -6188,6 +6334,23 @@ const HANG_DOI_DUYET = [
      +(m.uuDaiTen? ' · '+m.uuDaiTen : '')+(m.lyDo? ' · '+m.lyDo : ''),
      ai:m.nguoiDeNghi||'', ngay:m.ngayDeNghi||'', tien:uocTongCamKet(m)}; }},
 
+  /* BƯỚC MỘT CỦA HOÀN PHÍ TRƯỚC ĐÂY KHÔNG NẰM TRONG HÀNG CHỜ CỦA AI.
+     Luồng có năm trạng thái, bước đầu là 'Chờ Học vụ xác nhận', nhưng sổ này
+     chỉ gom 'Chờ duyệt'. Nghĩa là Kế toán lập phiếu xong, phiếu nằm im chờ
+     Học vụ, mà Học vụ không có một dòng nhắc nào — không ở "Chờ tôi duyệt",
+     không ở chuông báo. Phụ huynh xin hoàn phí rồi chờ, và không ai biết
+     mình đang là người phải làm bước tiếp theo. Quyền khoaDsLop là quyền
+     Học vụ dùng để xác nhận bước này, lấy đúng từ nút ở màn Hoàn phí.
+     (18/12/2026) */
+  {ma:'hoanPhiHocVu', nhan:'Đề nghị hoàn phí chờ Học vụ xác nhận',
+   nhanCB:'đề nghị hoàn phí chờ tôi xác nhận (bước Học vụ)', quyen:'khoaDsLop',
+   tab:'taiChinh', sec:'hoanPhi',
+   lay:function(){ return (hoanPhiList||[]).filter(function(x){
+     return x.trangThai==='Chờ Học vụ xác nhận'; }); },
+   dong:function(x){ return {ten:x.tenHocVien||'', phu:(x.loai||'')+' · lớp '+(x.maLop||'—')
+     +(x.lyDo? ' · '+x.lyDo : ''),
+     ai:x.nguoiDeXuat||'', ngay:x.ngayDeXuat||'', tien:Number(x.soTien)||0}; }},
+
   {ma:'hoanPhi', nhan:'Đề nghị hoàn phí, bảo lưu, chuyển lớp',
    nhanCB:'đề nghị hoàn phí, bảo lưu, chuyển lớp chờ tôi duyệt', quyen:'duyetHoanPhi',
    tab:'taiChinh', sec:'hoanPhi',
@@ -6424,6 +6587,7 @@ const SECTIONS = {
              {k:'nhapLieu',ten:'Nhập dữ liệu',can:'nhapDuLieu',nhom:'Dữ liệu'},
              {k:'donKhach',ten:'Dọn khách tiềm năng',can:'suaThamSo',nhom:'Dữ liệu'},
              {k:'raTrung',ten:'Rà hồ sơ trùng',can:'suaHocVien',nhom:'Dữ liệu'},
+             {k:'raTrungDL',ten:'Rà dữ liệu trùng',can:'suaHocVien',nhom:'Dữ liệu'},
              {k:'nhatKy',ten:'Nhật ký',can:'quanLyTaiKhoan',nhom:'Nhật ký'},
              {k:'banGiao',ten:'Nhật ký bàn giao',nhom:'Nhật ký'}]
 };
@@ -8777,6 +8941,8 @@ function luuLop(id){
   if(!canQuyen('luuLop')) return;
   const maLop=$('mLopMa').value.trim(), ngayKG=$('mLopKG').value;
   if(!maLop){ showToast('Nhập mã lớp'); return; }
+  const kGhi = 'luuLop|' + maLop;
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const v2 = id ? (lopList.find(function(x){ return x.id===id; }) || {}) : {};
   /* ĐỔI HỌC PHÍ LỚP KHÔNG ĐƯỢC ĐỊNH GIÁ LẠI NGƯỜI ĐÃ ĐÓNG.
      hocPhiPhaiDong() rơi về l.hocPhi khi bản ghi ghi danh chưa chốt nghĩa vụ
@@ -8912,7 +9078,7 @@ function luuLop(id){
         + (canChot.length ? ' — đổi học phí ' + fmtTien(giaCu) + 'đ → ' + fmtTien(giaMoi)
            + 'đ, chốt giá cũ cho ' + canChot.length + ' lần ghi danh' : ''));
     });
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 /* ===================== RÀO CHẮN XOÁ =====================
    Xoá một bản ghi mà còn thứ khác trỏ tới nó là cách làm mất dữ liệu êm ái
@@ -9059,6 +9225,7 @@ function moLopChiTiet(lopId){
      + '<div class="stat"><div class="lbl">Buổi đã học</div><div class="val">'+soBuoiDaHoc(lopId)+'</div></div>'
      + oTyLe('Chuyên cần 7 ngày', cc===null?null:cc*100, 85, {ico:'📋'})
      + '</div>';
+  h += khoiTrungGhiDanh(lopId);
   h += khoiLenLop(lopId);
   /* Lớp đã kết thúc thì các em vẫn mang 'Đang học' trên bản ghi, nhưng gọi
      họ là "đang học" trên màn là sai — lớp hết rồi. Nói đúng theo trạng thái
@@ -9733,6 +9900,21 @@ function viewHocVien(){
   h += '</div>';
   return h;
 }
+/* CẤP MÃ CHO CẢ MỘT LÔ. nextMaHV() đọc hocVienList để tìm số lớn nhất, nhưng
+   một lô chạy trong CÙNG MỘT NHỊP đồng bộ thì mọi em đọc chung một danh sách cũ
+   và nhận đúng một mã. Đo thật 18/12/2026: chốt mở lớp 6 em chờ xếp lớp ra
+   ["HV0137","HV0137","HV0137","HV0137","HV0137","HV0137"].
+   Nhánh nhập Excel đã tự chữa bằng biến đếm riêng và ghi rõ lý do, nhưng bài
+   học đó không được mang sang. Nay một cửa: gọi capMaHVLo(n) lấy n mã liền
+   nhau, dùng cho mọi chỗ tạo nhiều học viên một lượt. (18/12/2026) */
+function capMaHVLo(n){
+  const dau = nextMaHV();
+  const g = /HV(\d+)/.exec(dau);
+  const so = g ? parseInt(g[1], 10) : 1;
+  const ra = [];
+  for(let i = 0; i < n; i++) ra.push('HV' + String(so + i).padStart(4, '0'));
+  return ra;
+}
 function nextMaHV(){
   let max=0;
   hocVienList.forEach(function(x){
@@ -9779,6 +9961,8 @@ function luuHocVien(id){
   };
   if(data.dongYHinhAnh) data.ngayDongY = todayISO();
   if(!id) data.ngayTao = todayISO();
+  const kGhi = 'luuHocVien|moi';
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id? db.collection('fcv_hocvien').doc(id).update(data) : db.collection('fcv_hocvien').add(data);
   p.then(function(ref){
     closeModal(); showToast('✅ Đã lưu '+hoTen); logAct((id?'Sửa':'Thêm')+' học viên '+hoTen);
@@ -9789,7 +9973,7 @@ function luuHocVien(id){
       const moiId = ref && ref.id ? ref.id : '';
       setTimeout(function(){ formChoXep(moiId); }, 400);
     }
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function formGhiDanh(lopId){
   const daCo = ghiDanhList.filter(function(g){ return g.lopId===lopId && g.trangThai==='Đang học'; }).map(function(g){ return g.hocVienId; });
@@ -9983,6 +10167,8 @@ function luuGhiDanh(lopId){
   });
   const data = r.data;
   if(r.canhBao) showToast('⚠️ ' + r.canhBao + ' — đang tính theo mức lớp');
+  const kGhi = 'luuGhiDanh|' + lopId + '|' + hvId;
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_ghidanh').add(data).then(function(ref){
     closeModal(); showToast('✅ Đã ghi danh'); logAct('Ghi danh học viên vào lớp');
     /* NGƯỜI XẾP LỚP BẤM ÁP DỤNG (chỉ đạo 12/11/2026). Lần ghi danh vừa tạo
@@ -9996,7 +10182,7 @@ function luuGhiDanh(lopId){
     /* daXacNhan = true: người dùng đã tích ô RỒI bấm Ghi danh, đó chính là
        xác nhận. Hỏi bấm hai lần nữa ở đây là hỏi lại cùng một việc. */
     return apDungDuMangTheo(ref.id, null, true);
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 
 /* --------- CHỜ XẾP LỚP --------- */
@@ -11300,6 +11486,486 @@ function lopDangMoCuaKhoa(maKhoa){
     return chuanMaKhoa(l.maLop) === c && TT_LOP_NHAN_DUOC.indexOf(l.trangThai) >= 0;
   });
 }
+/* ============ MỘT CỬA CHẶN BẤM HAI LẦN (V1.61.0) ============
+   Phần mềm có 89 lệnh ghi; tới V1.60.0 chỉ 6 chỗ khoá nút. Đo thật trên trình
+   duyệt với mạng chậm và hai cú bấm cách nhau 0,15 giây: bảy form sinh bản ghi
+   đôi. Nút không phải chỗ chặn — người dùng gõ Enter hai lần là qua mặt nút —
+   nên phép chặn phải nằm trong HÀM GHI.
+
+   Cách dùng, ba dòng cho mỗi hàm ghi:
+     const k = 'tênHàm|' + (id || 'moi');
+     if(!batDauGhi(k)) return;
+     ... .catch(fsErr).then(function(){ xongGhi(k); });
+
+   KHOÁ TỰ MỞ SAU 15 GIÂY. Một lệnh ghi treo giữa chừng mà khoá không mở thì
+   nút chết tới khi tải lại trang, và người dùng tưởng đã lưu xong — tệ hơn là
+   cho bấm lại. 15 giây dài hơn mọi lần ghi thật trên mạng chậm.
+
+   Khoá sống trong PHIÊN LÀM VIỆC, không ngăn được hai người trên hai máy cùng
+   bấm. Chặn thật việc đó phải đặt khoá ở Firestore (dùng mã bản ghi ghép sẵn
+   thay vì mã tự sinh) — việc lớn hơn, đụng dữ liệu đang có, để bàn riêng. */
+const GHI_DANG_CHAY = {};
+const HAN_KHOA_GHI = 15000;
+/* CHỈ KHOÁ ĐƯỜNG TẠO MỚI. Sửa một bản ghi đã có là GHI ĐÈ — bấm hai lần chỉ
+   ghi đè hai lần cùng một nội dung, không sinh bản thừa, nên khoá ở đó chỉ
+   chặn việc thật: người dùng lưu xong, thấy gõ nhầm một số, sửa và lưu lại
+   trong vòng vài giây. Bộ kiểm test-sogdn đã bắt đúng chỗ này. */
+function batDauGhiMoi(khoa, laBanCu){
+  return laBanCu ? true : batDauGhi(khoa);
+}
+function batDauGhi(khoa){
+  const t = Date.now(), cu = GHI_DANG_CHAY[khoa];
+  if(cu && (t - cu) < HAN_KHOA_GHI){
+    showToast('Đang lưu, chờ một chút — đừng bấm lại'); return false; }
+  GHI_DANG_CHAY[khoa] = t;
+  return true;
+}
+function xongGhi(khoa){ delete GHI_DANG_CHAY[khoa]; }
+
+/* ================== DỌN HỒ SƠ GHI DANH TRÙNG (V1.60.0) ==================
+   Một em có HAI hồ sơ đang mở trong cùng một lớp là bị tính học phí hai lần.
+   Màn danh sách lớp gộp theo đầu người nên hồ sơ thừa VÔ HÌNH; chỉ màn Công nợ
+   thấy, và nó lặng lẽ tính tiền hai lần. Xảy ra thật ở lớp SB ngày 18/12/2026.
+
+   Mọi câu hỏi về hồ sơ trùng đi qua ba hàm dưới đây, không nơi nào tự dò lại. */
+
+/* Các cặp trùng của MỘT lớp. Mỗi phần tử là MỘT HỌC VIÊN có từ 2 hồ sơ mở:
+     {hocVienId, hoTen, tenTA, ban:[gd...], nenGiuId}
+   ban xếp theo thời điểm ghi, bản ghi TRƯỚC đứng đầu.
+   nenGiuId — bản phần mềm ĐỀ XUẤT giữ, không phải bản bắt buộc giữ:
+     · có bản nào đã thu tiền thì giữ bản thu NHIỀU NHẤT (xoá là mất khoản thu)
+     · không bản nào có tiền thì giữ bản GHI TRƯỚC (bản gốc, bản sau là bản lỡ tay) */
+/* Thời điểm ghi KÈM GIÂY. fmtTs() chỉ tới phút, mà hai bản ghi do bấm hai lần
+   thường cách nhau vài chục giây — hiện tới phút là hai dòng y hệt nhau, đúng
+   chỗ người dọn cần phân biệt. Đo thật: hai bản 08:14:22 và 08:14:49 đều hiện
+   "08:14 18/12/2026". (18/12/2026) */
+function fmtTsGiay(ts){
+  if(!ts) return '';
+  return new Date(ts).toLocaleString('vi-VN', {day:'2-digit', month:'2-digit',
+    year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+/* CHỈ GIỜ:PHÚT:GIÂY, không kèm ngày. Dùng ở bảng đã có cột ngày riêng.
+   Trước đây chỗ đó cắt 8 ký tự cuối của fmtTsGiay() — nhưng chuỗi vi-VN đặt
+   NGÀY ở cuối, nên cắt ra "/12/2026" chứ không phải giờ. Cắt chuỗi theo vị
+   trí là đoán; hỏi thẳng Date lấy giờ thì không phải đoán. */
+function fmtGioGiay(ts){
+  if(!ts) return '';
+  return new Date(ts).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit',
+    second:'2-digit', hour12:false});
+}
+function capTrungGhiDanh(lopId){
+  const theoEm = {}, thuTu = [];
+  (ghiDanhList || []).forEach(function(g){
+    if(g.lopId !== lopId || g.trangThai !== 'Đang học') return;
+    if(!theoEm[g.hocVienId]){ theoEm[g.hocVienId] = []; thuTu.push(g.hocVienId); }
+    theoEm[g.hocVienId].push(g);
+  });
+  return thuTu.filter(function(id){ return theoEm[id].length > 1; }).map(function(id){
+    const ban = theoEm[id].slice().sort(function(a, b){
+      return (Number(a.ts) || 0) - (Number(b.ts) || 0); });
+    const hv = (hocVienList || []).find(function(x){ return x.id === id; }) || {};
+    let nen = ban[0];
+    ban.forEach(function(g){
+      if((daDongHocPhi(g) || 0) > (daDongHocPhi(nen) || 0)) nen = g; });
+    return {hocVienId: id, hoTen: hv.hoTen || '(không rõ tên)', maHV: hv.maHV || '',
+            tenTA: hv.tenTA || '', ban: ban, nenGiuId: nen.id};
+  }).sort(function(a, b){ return a.hoTen.localeCompare(b.hoTen, 'vi'); });
+}
+
+/* Những lớp đang có hồ sơ trùng, lớp nhiều nhất lên đầu. */
+function lopCoTrungGhiDanh(){
+  return (lopList || []).map(function(l){
+    return {lop: l, cap: capTrungGhiDanh(l.id)}; })
+    .filter(function(x){ return x.cap.length > 0; })
+    .sort(function(a, b){ return b.cap.length - a.cap.length; });
+}
+
+let dtLop = '';          /* lớp đang dọn */
+let dtGiu = {};          /* hocVienId -> id bản người dùng chọn giữ (đè đề xuất) */
+
+function dtBanGiu(c){ return dtGiu[c.hocVienId] || c.nenGiuId; }
+
+function dtChonGiu(hvId, gdId){ dtGiu[hvId] = gdId; veManDonTrung(); }
+function dtDoiLop(){ const o = $('dtLop'); if(o){ dtLop = o.value; dtGiu = {}; } veManDonTrung(); }
+
+function moDonTrung(lopId){
+  const ds = lopCoTrungGhiDanh();
+  if(!ds.length){ showToast('Không lớp nào có hồ sơ trùng'); return; }
+  dtLop = (lopId && ds.some(function(x){ return x.lop.id === lopId; })) ? lopId : ds[0].lop.id;
+  dtGiu = {};
+  closeModal();
+  veManDonTrung();
+}
+
+function veManDonTrung(){
+  const ds = lopCoTrungGhiDanh();
+  if(!ds.length){ closeModal(); showToast('✅ Không còn hồ sơ trùng nào'); return; }
+  if(!ds.some(function(x){ return x.lop.id === dtLop; })) dtLop = ds[0].lop.id;
+  const lop = (lopList || []).find(function(x){ return x.id === dtLop; }) || {};
+  const cap = capTrungGhiDanh(dtLop);
+  const sua = hasPerm('suaHocVien');
+  /* Số hồ sơ sẽ xoá = tổng bản trừ đi một bản giữ lại cho mỗi em. */
+  const soXoa = cap.reduce(function(n, c){ return n + c.ban.length - 1; }, 0);
+  const coTien = cap.filter(function(c){
+    return c.ban.some(function(g){ return (daDongHocPhi(g) || 0) > 0
+      && g.id !== dtBanGiu(c); }); }).length;
+
+  let h = '<h3 style="margin:0 0 2px;">Dọn hồ sơ ghi danh trùng</h3>'
+    + '<div class="small muted" style="line-height:1.75;">Một em có hai hồ sơ đang mở trong '
+    + 'cùng một lớp là <b>bị tính học phí hai lần</b>. Thường do bấm nút chuyển lớp hai lần '
+    + 'khi mạng chậm. Phần mềm chỉ <b>đề xuất</b> bản nên giữ — người dọn vẫn tự chọn và tự bấm.</div>'
+    + '<label style="margin-top:12px;">Lớp</label>'
+    + '<select id="dtLop" onchange="dtDoiLop()">'
+    + ds.map(function(x){
+        return '<option value="' + esc(x.lop.id) + '"' + (x.lop.id === dtLop ? ' selected' : '') + '>'
+          + esc(x.lop.maLop || '(chưa có mã)') + ' · ' + x.cap.length + ' em trùng</option>'; }).join('')
+    + '</select>'
+    + '<div class="small" style="margin-top:10px;padding:9px 11px;border-radius:9px;'
+    + 'background:var(--nen-2);border:1px solid var(--vien-2);line-height:1.75;">'
+    + '<b>Phần mềm chọn sẵn theo quy tắc:</b> giữ bản <b>đã có tiền thu</b>; nếu cả hai đều '
+    + 'chưa thu thì giữ bản <b>ghi trước</b>. Bản bị xoá <b>mất hẳn, không khôi phục được</b>.</div>';
+
+  h += cap.map(function(c, i){
+    const giuId = dtBanGiu(c);
+    return '<div style="padding:12px;border-radius:10px;border:1px solid var(--vien-2);'
+      + (i % 2 ? 'background:var(--nen-2);' : '') + 'margin-top:10px;">'
+      + '<div><b>' + esc(c.hoTen) + '</b><span class="small muted">'
+      + (c.tenTA ? ' · ' + esc(c.tenTA) : '') + (c.maHV ? ' · ' + esc(c.maHV) : '') + '</span></div>'
+      + '<div class="row wrap" style="gap:9px;margin-top:8px;align-items:stretch;">'
+      + c.ban.map(function(g){
+          const giu = g.id === giuId;
+          const thu = daDongHocPhi(g) || 0;
+          return '<div style="flex:1;min-width:190px;padding:9px 11px;border-radius:9px;'
+            + 'border:1px solid ' + (giu ? 'var(--ok)' : 'var(--vien-2)') + ';'
+            + 'background:' + (giu ? 'var(--ok-bg)' : 'var(--nen)') + ';">'
+            + '<div style="display:flex;align-items:center;gap:8px;font-weight:600;color:'
+            + (giu ? 'var(--ok-ink)' : 'var(--muc-2)') + ';">'
+            + (sua ? '<input type="radio" style="width:16px;height:16px;margin:0;flex:0 0 auto;"'
+                 + (giu ? ' checked' : '') + ' onclick="dtChonGiu(\'' + escJS(c.hocVienId)
+                 + '\',\'' + escJS(g.id) + '\')">' : '')
+            + '<span style="white-space:nowrap;">' + (giu ? '✓ Giữ bản này' : 'Xoá bản này') + '</span></div>'
+            + '<div class="small muted" style="margin-top:4px;line-height:1.75;">'
+            + 'Ghi lúc <b>' + (g.ts ? esc(fmtTsGiay(g.ts)) : 'không rõ thời điểm') + '</b><br>'
+            + 'Người ghi: ' + esc(g.nguoiTao || '(không rõ)') + '<br>'
+            + 'Vào lớp: ' + (g.ngayVao ? fmtDate(g.ngayVao) : '(trống)') + '<br>'
+            + (thu ? '<span style="color:var(--ok-ink);font-weight:600;">Đã thu '
+                     + fmtTien(thu) + 'đ</span>' : 'Chưa thu đồng nào')
+            + '</div></div>';
+        }).join('')
+      + '</div>'
+      + (c.ban.some(function(g){ return (daDongHocPhi(g) || 0) > 0 && g.id !== giuId; })
+         ? '<div class="small" style="margin-top:6px;color:var(--warn-ink);">'
+           + '⚠️ Bản đang chọn XOÁ có tiền thu — xoá là mất khoản đã thu. Kiểm lại trước khi bấm.</div>'
+         : '')
+      + '</div>';
+  }).join('');
+
+  h += '<div class="row" style="gap:8px;margin-top:14px;">'
+    + '<button class="btn btn-block" onclick="closeModal()">Đóng</button>'
+    + (sua ? '<button class="btn btn-primary btn-block" onclick="xacNhanXoaTrung()">Xoá '
+        + soXoa + ' hồ sơ thừa</button>' : '')
+    + '</div>'
+    + (coTien ? '<div class="small" style="margin-top:8px;color:var(--warn-ink);">'
+        + coTien + ' em đang chọn xoá bản CÓ TIỀN. Đổi lại bằng ô tròn nếu không cố ý.</div>' : '');
+  openModal(h);
+}
+
+function xacNhanXoaTrung(){
+  if(!hasPerm('suaHocVien')){ showToast('Bạn không có quyền'); return; }
+  const lop = (lopList || []).find(function(x){ return x.id === dtLop; }) || {};
+  const cap = capTrungGhiDanh(dtLop);
+  if(!cap.length){ showToast('Lớp này không còn hồ sơ trùng'); return; }
+  let soXoa = 0, tienHP = 0, tienSach = 0, matThu = 0;
+  cap.forEach(function(c){
+    const giuId = dtBanGiu(c);
+    c.ban.forEach(function(g){
+      if(g.id === giuId) return;
+      soXoa++;
+      tienHP += (hocPhiPhaiDong(g) || 0);
+      tienSach += (Number(g.tienSachPhaiDong) || 0);
+      matThu += (daDongHocPhi(g) || 0);
+    });
+  });
+  openModal('<h3 style="margin:0 0 6px;">Xác nhận xoá ' + soXoa + ' hồ sơ</h3>'
+    + '<div class="small muted" style="line-height:1.8;">'
+    + 'Sẽ <b>xoá vĩnh viễn</b> ' + soXoa + ' hồ sơ ghi danh thừa ở lớp <b>' + esc(lop.maLop || '')
+    + '</b>. Mỗi em giữ lại đúng một hồ sơ.<br><br><b>Sau khi xoá:</b><br>'
+    + '· Sĩ số lớp ' + esc(lop.maLop || '') + ': không đổi (<b>' + siSoLop(dtLop) + ' em</b>) — '
+    + 'sĩ số vốn đã đếm theo đầu người<br>'
+    + '· Số hồ sơ còn mở: ' + soBanGhiLop(dtLop) + ' → <b>' + (soBanGhiLop(dtLop) - soXoa) + '</b><br>'
+    + '· Công nợ lớp này giảm <b>' + fmtTien(tienHP + tienSach) + 'đ</b> ('
+    + fmtTien(tienHP) + 'đ học phí + ' + fmtTien(tienSach) + 'đ tiền sách không có thật)<br>'
+    + (matThu ? '<br><b style="color:var(--danger);">⚠️ MẤT ' + fmtTien(matThu)
+        + 'đ TIỀN ĐÃ THU</b> nằm trên các bản bị xoá. Bấm Huỷ rồi đổi bản giữ lại nếu không cố ý.<br>'
+        : '<br><b>Không bản nào bị xoá có tiền thu.</b><br>')
+    + '<br>Thao tác ghi vào Nhật ký, nêu rõ người xoá và từng em.</div>'
+    + '<div class="row" style="gap:8px;margin-top:14px;">'
+    + '<button class="btn btn-block" onclick="veManDonTrung()">Huỷ</button>'
+    + '<button class="btn btn-primary btn-block" style="background:var(--danger);'
+    + 'border-color:var(--danger);" onclick="xoaGhiDanhTrung()">Xoá ' + soXoa + ' hồ sơ</button></div>');
+}
+
+let dangXoaTrung = false;
+function xoaGhiDanhTrung(){
+  if(!canQuyen('xoaGhiDanhTrung')) return;
+  if(dangXoaTrung){ showToast('Đang xoá, chờ một chút'); return; }
+  const lop = (lopList || []).find(function(x){ return x.id === dtLop; }) || {};
+  const cap = capTrungGhiDanh(dtLop);
+  if(!cap.length){ showToast('Lớp này không còn hồ sơ trùng'); return; }
+  const xoa = [];
+  cap.forEach(function(c){
+    const giuId = dtBanGiu(c);
+    c.ban.forEach(function(g){ if(g.id !== giuId) xoa.push({gd: g, ten: c.hoTen}); });
+  });
+  if(!xoa.length){ showToast('Không có hồ sơ nào để xoá'); return; }
+  dangXoaTrung = true;
+  Promise.all(xoa.map(function(x){
+    return db.collection('fcv_ghidanh').doc(x.gd.id).delete(); }))
+  .then(function(){
+    closeModal();
+    showToast('✅ Đã xoá ' + xoa.length + ' hồ sơ thừa ở lớp ' + (lop.maLop || ''));
+    logAct('Dọn hồ sơ trùng lớp ' + (lop.maLop || '') + ': xoá ' + xoa.length
+      + ' hồ sơ của ' + cap.length + ' em — '
+      + cap.map(function(c){ return c.hoTen; }).join(', '));
+  }).catch(fsErr).then(function(){ dangXoaTrung = false; });
+}
+
+/* ============ DÒ TRÙNG BA LOẠI DỮ LIỆU (V1.61.0) ============
+   Ban Giám đốc hỏi: "Buổi học trùng và thí sinh trùng thì anh chưa biết kiểm."
+   Không ai mở được cơ sở dữ liệu ra dò tay, nên phép dò phải nằm TRONG phần mềm.
+
+   Ba loại, mỗi loại một khoá trùng và một cái giá phải trả:
+     · GHI DANH  (lớp + học viên)   → tính học phí nhiều lần
+     · BUỔI HỌC  (lớp + ngày)       → TRẢ TIỀN DẠY nhiều lần
+     · THÍ SINH  (kỳ thi + học viên) → thu lệ phí và cấp phôi nhiều lần
+
+   Chỉ ĐẾM và BÀY RA ở đây. Xoá ghi danh trùng đã có màn riêng ở trên; buổi học
+   và thí sinh trùng thì bày số liệu để người có thẩm quyền tự quyết — xoá buổi
+   dạy là đụng vào tiền đã trả cho giáo viên, không phải việc phần mềm tự làm. */
+
+/* Gom bản ghi theo khoá, trả về những nhóm có HƠN MỘT bản. */
+function nhomTrung(ds, layKhoa){
+  const theo = {}, thuTu = [];
+  (ds || []).forEach(function(x){
+    const k = layKhoa(x);
+    if(k === null || k === undefined || k === '') return;
+    if(!theo[k]){ theo[k] = []; thuTu.push(k); }
+    theo[k].push(x);
+  });
+  return thuTu.filter(function(k){ return theo[k].length > 1; })
+    .map(function(k){
+      return {khoa: k, ban: theo[k].slice().sort(function(a, b){
+        return (Number(a.ts) || 0) - (Number(b.ts) || 0); })};
+    });
+}
+
+/* BUỔI HỌC trùng: cùng lớp, cùng ngày. */
+function capTrungBuoiHoc(){
+  return nhomTrung(buoiHocList, function(b){
+    return (b.lopId && b.ngay) ? (b.lopId + '|' + b.ngay) : ''; })
+    .map(function(n){
+      const b0 = n.ban[0];
+      return {khoa: n.khoa, ban: n.ban, lopId: b0.lopId, ngay: b0.ngay,
+              maLop: maLopCua(b0.lopId) || '(không rõ lớp)',
+              gvDay: b0.gvDay || ''};
+    })
+    .sort(function(a, b){ return (b.ngay || '').localeCompare(a.ngay || ''); });
+}
+
+/* THÍ SINH trùng: cùng kỳ thi, cùng người. Nối theo hocVienId khi có; không có
+   thì theo MSSV; không có nữa thì theo tên bỏ dấu + ngày sinh — ĐÚNG thứ tự
+   luuThiSinh đã dùng để chặn, để phép dò và phép chặn không nói hai đằng. */
+function khoaNguoiThiSinh(t){
+  if(t.hocVienId) return 'hv:' + t.hocVienId;
+  const mssv = String(t.mssv || '').trim();
+  if(mssv) return 'mssv:' + mssv;
+  const ten = stripDia(t.hoTen || '').trim();
+  if(!ten) return '';
+  return 'ten:' + ten + '|' + (t.ngaySinh || '');
+}
+function capTrungThiSinh(){
+  return nhomTrung(thiSinhList, function(t){
+    const kn = khoaNguoiThiSinh(t);
+    return (t.kyThiId && kn) ? (t.kyThiId + '|' + kn) : ''; })
+    .map(function(n){
+      const t0 = n.ban[0];
+      const ky = (kyThiList || []).find(function(x){ return x.id === t0.kyThiId; }) || {};
+      return {khoa: n.khoa, ban: n.ban, kyThiId: t0.kyThiId,
+              tenKy: ky.ten || '(không rõ kỳ)', hoTen: t0.hoTen || '(không rõ tên)',
+              mssv: t0.mssv || ''};
+    })
+    .sort(function(a, b){ return a.hoTen.localeCompare(b.hoTen, 'vi'); });
+}
+
+/* Số bản THỪA của mỗi loại — con số Ban Giám đốc cần nhìn thấy đầu tiên. */
+function soThuaCua(cap){
+  return cap.reduce(function(n, c){ return n + c.ban.length - 1; }, 0);
+}
+
+/* ============ MÀN RÀ DỮ LIỆU TRÙNG (V1.61.0) ============
+   Ban Giám đốc hỏi "buổi học trùng và thí sinh trùng thì làm sao biết" — câu
+   trả lời phải nằm TRONG phần mềm, không phải trong một lần mở cơ sở dữ liệu
+   ra dò tay. Màn này đếm cả ba loại và chỉ đích danh.
+
+   GHI DANH trùng thì có nút Dọn, vì đã có màn dọn riêng đã kiểm kỹ.
+   BUỔI HỌC và THÍ SINH trùng thì KHÔNG có nút xoá, cố ý: xoá một buổi dạy là
+   đụng vào tiền đã trả cho giáo viên, xoá một thí sinh là đụng vào lệ phí đã
+   thu và phôi đã cấp. Việc đó phải do người ký duyệt quyết, không phải một
+   cái nút. Phần mềm nói rõ phải làm gì, rồi dừng ở đó. */
+
+/* Tiền học phí + tiền sách bị đòi dư vì hồ sơ ghi danh trùng ở một lớp. */
+function tienDoiDuCuaLop(lopId){
+  return capTrungGhiDanh(lopId).reduce(function(s, c){
+    const giu = c.nenGiuId;
+    return s + c.ban.reduce(function(t, g){
+      if(g.id === giu) return t;
+      return t + (hocPhiPhaiDong(g) || 0) + (Number(g.tienSachPhaiDong) || 0);
+    }, 0);
+  }, 0);
+}
+
+function viewRaTrungDL(){
+  if(!hasPerm('suaHocVien'))
+    return '<div class="card">' + emptyBox('🔒', 'Bạn không có quyền dùng công cụ này') + '</div>';
+
+  const dsLop = lopCoTrungGhiDanh();
+  const thuaGD = dsLop.reduce(function(n, x){
+    return n + x.cap.reduce(function(m, c){ return m + c.ban.length - 1; }, 0); }, 0);
+  const capBH = capTrungBuoiHoc(), thuaBH = soThuaCua(capBH);
+  const capTS = capTrungThiSinh(), thuaTS = soThuaCua(capTS);
+
+  const oThongKe = function(ten, so, chu){
+    const xau = so > 0;
+    return '<div class="stat" style="' + (xau ? 'background:var(--danger-bg);' : '') + '">'
+      + '<div class="lbl" style="' + (xau ? 'color:var(--danger-ink);' : '') + '">' + esc(ten) + '</div>'
+      + '<div class="val" style="' + (xau ? 'color:var(--danger-ink);' : '') + '">' + so + '</div>'
+      + '<div class="small ' + (xau ? '' : 'muted') + '" style="'
+      + (xau ? 'color:var(--danger-ink);' : '') + 'margin-top:2px;">' + esc(chu) + '</div></div>'; };
+
+  let h = '<div class="card"><h3 style="margin:0 0 2px;">Rà dữ liệu trùng</h3>'
+    + '<div class="small muted" style="line-height:1.75;">Ba loại bản ghi có thể bị ghi lặp khi '
+    + 'bấm hai lần lúc mạng chậm. Màn này <b>đếm và chỉ đích danh</b> — không ai phải mở cơ sở '
+    + 'dữ liệu ra dò tay. Mỗi loại một cái giá phải trả, nêu ngay dưới con số.</div></div>';
+
+  h += '<div class="grid" style="margin-bottom:12px;">'
+    + oThongKe('Ghi danh trùng', thuaGD,
+        thuaGD ? 'hồ sơ thừa · ' + dsLop.length + ' lớp' : 'không có bản thừa')
+    + oThongKe('Buổi học trùng', thuaBH,
+        thuaBH ? 'buổi thừa · ' + capBH.length + ' ngày' : 'không có bản thừa')
+    + oThongKe('Thí sinh trùng', thuaTS,
+        thuaTS ? 'bản thừa · ' + capTS.length + ' em' : 'không có bản thừa')
+    + '</div>';
+
+  /* ---- Ghi danh ---- */
+  h += '<div class="card"' + (thuaGD ? ' style="border-color:var(--danger);"' : '') + '>'
+    + '<h3 style="margin:0 0 4px;' + (thuaGD ? 'color:var(--danger);' : '') + '">Ghi danh trùng'
+    + (thuaGD ? ' — ' + thuaGD + ' hồ sơ thừa' : ' — không có') + '</h3>'
+    + '<div class="small muted" style="line-height:1.75;">Một em có hai hồ sơ đang mở trong cùng '
+    + 'một lớp là <b>bị tính học phí hai lần</b>. Màn Công nợ đếm theo hồ sơ nên đòi tiền gấp đôi, '
+    + 'còn danh sách lớp gộp theo đầu người nên <b>không nhìn thấy</b>.</div>';
+  if(!dsLop.length){
+    h += '<div style="margin-top:10px;">' + emptyBox('👍', 'Không lớp nào có hồ sơ ghi danh trùng') + '</div>';
+  } else {
+    h += '<div class="tbl-wrap" style="margin-top:10px;"><table><thead><tr>'
+      + '<th>Lớp</th><th class="ancot-dt" style="text-align:right;">Số em trùng</th>'
+      + '<th style="text-align:right;">Hồ sơ thừa</th>'
+      + '<th style="text-align:right;">Tiền đòi dư</th><th></th></tr></thead><tbody>';
+    dsLop.forEach(function(x){
+      const thua = x.cap.reduce(function(m, c){ return m + c.ban.length - 1; }, 0);
+      h += '<tr><td><b>' + esc(x.lop.maLop || '(chưa có mã)') + '</b>'
+        + '<div class="small muted">' + esc(x.lop.trangThai || '')
+        + (x.lop.ngayKG ? ' · ' + fmtDate(x.lop.ngayKG) : '') + '</div></td>'
+        + '<td class="ancot-dt" style="text-align:right;">' + x.cap.length + '</td>'
+        + '<td style="text-align:right;color:var(--danger);font-weight:600;">' + thua + '</td>'
+        + '<td style="text-align:right;color:var(--danger);font-weight:600;">'
+        + fmtTien(tienDoiDuCuaLop(x.lop.id)) + 'đ</td>'
+        + '<td style="text-align:right;"><button class="btn btn-sm btn-primary" onclick="moDonTrung(\''
+        + escJS(x.lop.id) + '\')">Dọn</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '</div>';
+
+  /* ---- Buổi học ---- */
+  h += '<div class="card"' + (thuaBH ? ' style="border-color:var(--danger);"' : '') + '>'
+    + '<h3 style="margin:0 0 4px;' + (thuaBH ? 'color:var(--danger);' : '') + '">Buổi học trùng'
+    + (thuaBH ? ' — ' + thuaBH + ' buổi thừa' : ' — không có') + '</h3>'
+    + '<div class="small muted" style="line-height:1.75;">Cùng lớp, cùng ngày, hai bản ghi. '
+    + '<b>Bảng buổi dạy đếm hai, thanh toán giảng dạy trả tiền hai buổi.</b> Phần mềm '
+    + '<b>không tự xoá</b> — xoá buổi dạy là đụng vào tiền đã trả cho giáo viên.</div>';
+  if(!capBH.length){
+    h += '<div style="margin-top:10px;">' + emptyBox('👍', 'Không lớp nào có buổi học trùng') + '</div>';
+  } else {
+    h += '<div class="tbl-wrap" style="margin-top:10px;"><table><thead><tr>'
+      + '<th>Lớp</th><th>Ngày</th><th>Giáo viên</th>'
+      + '<th style="text-align:right;">Số bản</th><th>Ghi lúc</th></tr></thead><tbody>';
+    capBH.slice(0, 100).forEach(function(c){
+      h += '<tr><td><b>' + esc(c.maLop) + '</b></td><td>' + fmtDate(c.ngay) + '</td>'
+        + '<td>' + esc(c.gvDay || '(không rõ)') + '</td>'
+        + '<td style="text-align:right;color:var(--danger);font-weight:600;">' + c.ban.length + '</td>'
+        + '<td class="small muted">' + c.ban.map(function(b){
+            return b.ts ? esc(fmtGioGiay(b.ts)) : '(không rõ giờ)'; }).join(' · ') + '</td></tr>';
+    });
+    h += '</tbody></table></div>'
+      + (capBH.length > 100 ? '<div class="small muted" style="margin-top:6px;">…và '
+          + (capBH.length - 100) + ' ngày nữa</div>' : '')
+      + '<div class="small" style="margin-top:9px;padding:9px 11px;border-radius:9px;'
+      + 'background:var(--warn-bg);color:var(--warn-ink);line-height:1.75;">'
+      + '<b>Việc phải làm bằng tay:</b> mở Điểm danh từng buổi trên, giữ bản có điểm danh đầy đủ, '
+      + 'báo Kế toán trừ lại buổi đã trả dư nếu đã thanh toán giảng dạy tháng đó.</div>';
+  }
+  h += '</div>';
+
+  /* ---- Thí sinh ---- */
+  h += '<div class="card"' + (thuaTS ? ' style="border-color:var(--danger);"' : '') + '>'
+    + '<h3 style="margin:0 0 4px;' + (thuaTS ? 'color:var(--danger);' : '') + '">Thí sinh trùng'
+    + (thuaTS ? ' — ' + thuaTS + ' bản thừa' : ' — không có') + '</h3>'
+    + '<div class="small muted" style="line-height:1.75;">Cùng kỳ thi, cùng người (nối theo hồ sơ '
+    + 'học viên, rồi MSSV, rồi tên bỏ dấu + ngày sinh). Mỗi bản thừa là <b>một suất lệ phí và '
+    + 'một phôi</b> trên giấy tờ.</div>';
+  if(!capTS.length){
+    h += '<div style="margin-top:10px;">' + emptyBox('👍', 'Không kỳ thi nào có thí sinh trùng') + '</div>';
+  } else {
+    h += '<div class="tbl-wrap" style="margin-top:10px;"><table><thead><tr>'
+      + '<th>Thí sinh</th><th>Kỳ thi</th><th>MSSV</th>'
+      + '<th style="text-align:right;">Số bản</th></tr></thead><tbody>';
+    capTS.slice(0, 100).forEach(function(c){
+      h += '<tr><td><b>' + esc(c.hoTen) + '</b></td><td>' + esc(c.tenKy) + '</td>'
+        + '<td class="small muted">' + esc(c.mssv || '—') + '</td>'
+        + '<td style="text-align:right;color:var(--danger);font-weight:600;">' + c.ban.length + '</td></tr>';
+    });
+    h += '</tbody></table></div>'
+      + (capTS.length > 100 ? '<div class="small muted" style="margin-top:6px;">…và '
+          + (capTS.length - 100) + ' em nữa</div>' : '')
+      + '<div class="small" style="margin-top:9px;padding:9px 11px;border-radius:9px;'
+      + 'background:var(--warn-bg);color:var(--warn-ink);line-height:1.75;">'
+      + '<b>Việc phải làm bằng tay:</b> mở hồ sơ kỳ thi, giữ bản có đủ thông tin và đã nộp lệ phí, '
+      + 'xoá bản còn lại. Nếu đã in phôi cho cả hai bản thì báo Khảo thí thu hồi phôi thừa.</div>';
+  }
+  h += '</div>';
+
+  return h;
+}
+
+/* Cảnh báo trên màn chi tiết lớp. Chuỗi rỗng khi lớp sạch — không bày ra một
+   khối chữ chỉ để nói "không có gì". */
+function khoiTrungGhiDanh(lopId){
+  const thua = soTrungLop(lopId);
+  if(thua <= 0) return '';
+  const soEm = capTrungGhiDanh(lopId).length;
+  return '<div class="card" style="border-color:var(--danger);margin-bottom:12px;">'
+    + '<div class="small" style="color:var(--danger);line-height:1.8;">'
+    + '<b>⚠️ Lớp này có ' + thua + ' hồ sơ ghi danh trùng</b><br>'
+    + siSoLop(lopId) + ' em nhưng ' + soBanGhiLop(lopId) + ' hồ sơ đang mở — ' + soEm
+    + ' em có nhiều hơn một hồ sơ trong cùng lớp. Danh sách bên dưới gộp theo đầu học viên '
+    + 'nên <b>không nhìn thấy bản trùng</b>, nhưng màn Công nợ tính theo hồ sơ nên các em đó '
+    + 'đang bị tính tiền <b>nhiều lần</b>.</div>'
+    + (hasPerm('suaHocVien')
+       ? '<button class="btn btn-sm btn-primary" style="margin-top:9px;" onclick="moDonTrung(\''
+         + escJS(lopId) + '\')">Dọn ' + thua + ' hồ sơ trùng</button>' : '')
+    + '</div>';
+}
+
 /* ===================== LÊN LỚP THEO LỘ TRÌNH (V1.59.0) =====================
    Một cửa cho câu hỏi "lớp này xong thì các em đi đâu". */
 
@@ -11342,6 +12008,10 @@ function dsChuyenLenLop(lopCuId, lopMoiId){
   const daOMoi = {};
   (ghiDanhList || []).forEach(function(g){
     if(g.lopId === lopMoiId && g.trangThai === 'Đang học') daOMoi[g.hocVienId] = 1; });
+  /* Cộng thêm những em vừa chuyển trong phiên này mà Firestore chưa đẩy về. */
+  Object.keys(daChuyenPhienNay).forEach(function(k){
+    const p = k.split('|');
+    if(p[0] === lopMoiId) daOMoi[p[1]] = 1; });
   return dsGd.map(function(gd){
     const hv = (hocVienList || []).find(function(x){ return x.id === gd.hocVienId; }) || {};
     const no = conNoCua(gd);
@@ -11543,8 +12213,15 @@ function veBangChuyen(){
 
   h += '<div class="row" style="gap:8px;margin-top:13px;">'
     + '<button class="btn btn-block" onclick="closeModal()">Đóng</button>'
+    /* Chỉ gác bằng soTick. Lúc đang ghi thì các em vừa chọn đã nằm trong
+       daChuyenPhienNay nên soTick tự về 0 — thêm vế !dangChuyenLenLop ở đây là
+       một phép gác KHÔNG BAO GIỜ đổi được kết quả, tức không ai kiểm được nó.
+       Phép chặn thật nằm ở đầu chuyenLenLop(). Chữ trên nút thì vẫn đổi, vì đó
+       là thứ người dùng nhìn thấy. (18/12/2026) */
     + '<button class="btn btn-primary btn-block"' + (soTick ? '' : ' disabled')
-    + ' onclick="chuyenLenLop()">Chuyển ' + soTick + ' em sang ' + esc(lm.maLop) + '</button></div>';
+    + ' onclick="chuyenLenLop()">'
+    + (dangChuyenLenLop ? 'Đang chuyển…'
+        : 'Chuyển ' + soTick + ' em sang ' + esc(lm.maLop)) + '</button></div>';
   openModal(h);
 }
 
@@ -11552,8 +12229,23 @@ function veBangChuyen(){
    tiền sách, báo giá đã chốt và ngày vào lớp tính y hệt. KHÔNG tự áp dụng số dư
    mang theo: đó là tiền của phụ huynh, phải có người bấm, và cửa đó đã có sẵn
    ở hồ sơ từng em. */
+/* NHỚ NGAY NHỮNG EM VỪA CHUYỂN, KHÔNG CHỜ FIRESTORE.
+   ghiDanhList do onSnapshot cập nhật bất đồng bộ: ngay sau lệnh ghi nó CHƯA có
+   bản vừa tạo. Nên phép chặn "em này đã có ở lớp đích chưa" của dsChuyenLenLop
+   nhìn vào đó là nhìn vào quá khứ — đúng lỗ hổng đã sinh 17 hồ sơ thừa ở lớp SB
+   sáng 18/12/2026. Khoá này sống trong phiên làm việc, mất khi tải lại trang,
+   và đó là đủ: Firestore lúc ấy đã đẩy bản ghi về rồi. (18/12/2026) */
+let daChuyenPhienNay = {};
+function khoaDaChuyen(lopId, hvId){ return lopId + '|' + hvId; }
+
+/* Cờ đang ghi: đặt ĐỒNG BỘ trước khi gọi lệnh ghi đầu tiên, gỡ khi xong hoặc
+   lỗi. Nút cũng bị khoá trên màn, nhưng cờ này mới là phép chặn thật — nút chỉ
+   là trang trí, người dùng gõ Enter hai lần là qua mặt nút. */
+let dangChuyenLenLop = false;
+
 function chuyenLenLop(){
   if(!canQuyen('chuyenLenLop')) return;
+  if(dangChuyenLenLop){ showToast('Đang chuyển, chờ một chút'); return; }
   const lc = (lopList || []).find(function(x){ return x.id === lopNguonLenLop; });
   const lm = (lopList || []).find(function(x){ return x.id === clLopDich; });
   if(!lc || !lm){ showToast('Không tìm thấy lớp'); return; }
@@ -11570,6 +12262,11 @@ function chuyenLenLop(){
       + (soTuChoi ? '⚠️ ' + soTuChoi + ' em phụ huynh ĐÃ TỪ CHỐI học tiếp.\n' : '')
       + '\nĐồng ý chuyển?')) return;
   const canhBao = [];
+  /* Ghi khoá TRƯỚC khi gọi lệnh ghi, không phải trong .then(): nếu đợi .then()
+     thì khoảng giữa vẫn hở đúng bằng thời gian mạng chậm. */
+  dangChuyenLenLop = true;
+  chon.forEach(function(x){
+    daChuyenPhienNay[khoaDaChuyen(clLopDich, x.gd.hocVienId)] = 1; });
   const viec = chon.map(function(x){
     const r = taoDuLieuGhiDanh(clLopDich, x.gd.hocVienId,
       {ghiChu: 'Lên lớp từ ' + lc.maLop});
@@ -11588,7 +12285,13 @@ function chuyenLenLop(){
       + (canhBao.length > 1 ? ' và ' + (canhBao.length - 1) + ' em nữa' : ''));
     return hoiDongLopCu(lopNguonLenLop, clLopDich,
       chon.map(function(x){ return x.gd.hocVienId; }));
-  }).catch(fsErr);
+  }).catch(function(e){
+    /* Ghi hỏng thì GỠ khoá ra, nếu không người dùng không bấm lại được lần nào
+       nữa cho tới khi tải lại trang — và họ sẽ tưởng đã chuyển xong. */
+    chon.forEach(function(x){
+      delete daChuyenPhienNay[khoaDaChuyen(clLopDich, x.gd.hocVienId)]; });
+    fsErr(e);
+  }).then(function(){ dangChuyenLenLop = false; });
 }
 
 /* Chuyển hết rồi thì hỏi có đóng lớp cũ không — có nút Để sau, KHÔNG tự đóng.
@@ -12025,9 +12728,19 @@ function luuGoi(hocVienId, nut){
    hoặc là gói bán mới lập lúc em chưa vào lớp nào. Tiền đó đã thu thật mà
    chưa có mặt ở báo cáo doanh thu nào. Nút này ghi bù — cùng một đường ghi
    với luuGoi, không đẻ ra đường thứ hai. */
+/* Gói này ĐÃ có bút toán thật trong sổ chưa — hỏi chính dữ liệu, không hỏi cờ.
+   Cờ daGhiSo nằm trên bản ghi gói, do Firestore đẩy về CHẬM hơn lệnh ghi; bấm
+   lần hai trong lúc cờ chưa về là ghi bút toán thứ hai. Đo thật 18/12/2026:
+   một gói 7.800.000đ ra hai bút toán, doanh thu tăng khống đúng số đó. Khoản
+   thu nào cũng mang goiId, nên có mặt trong sổ hay không là câu hỏi tra được. */
+function goiDaCoButToan(goiId){
+  if(!goiId) return false;
+  return (ghiDanhList || []).some(function(gd){
+    return (khoanThu(gd) || []).some(function(x){ return x.goiId === goiId; }); });
+}
 function goiChuaGhiSo(g){
   return !!g && g.loai === 'traTruoc' && (Number(g.soTien) || 0) > 0
-      && !g.daGhiSo && g.trangThai !== 'Đã huỷ';
+      && !g.daGhiSo && !goiDaCoButToan(g.id) && g.trangThai !== 'Đã huỷ';
 }
 function ghiThuChoGoi(goiId, nut){
   if(!canQuyen('ghiThuChoGoi')) return;
@@ -12047,6 +12760,7 @@ function ghiThuChoGoi(goiId, nut){
   if(chanKyDaKhoa(ngay, 'ghi bù khoản thu gói trả trước')) return;
   if(!requestConfirm('gtg' + goiId, nut, '⚠️ Bấm lần nữa · ghi thu '
     + fmtTien(soTien) + 'đ vào lớp ' + maLopCua(gd.lopId))) return;
+  if(!batDauGhi('ghiThuChoGoi|' + goiId)) return;
   const ls = (gd.lichSuThu || []).slice();
   ls.push({ngay: ngay, soTien: soTien, loaiKhoan: 'Trả trước',
     hinhThuc: g.hinhThucThu || '', soPhieuThu: g.soPhieuThu || '',
@@ -12064,7 +12778,7 @@ function ghiThuChoGoi(goiId, nut){
       logAct('Ghi bù khoản thu "Trả trước" ' + fmtTien(soTien) + 'đ cho gói của '
         + (g.tenHocVien || '') + ' vào lớp ' + maLopCua(gd.lopId)
         + ' · ngày ' + fmtDate(ngay));
-    }).catch(fsErr);
+    }).catch(fsErr).then(function(){ xongGhi('ghiThuChoGoi|' + goiId); });
 }
 
 /* Ban lãnh đạo duyệt gói tặng khoá. Cùng thẩm quyền với miễn giảm, vì hệ
@@ -12350,6 +13064,9 @@ function chotMoLop(lopId){
     + 'Việc này không hoàn lại được. Đồng ý chốt?')) return;
 
   const ngayVao = ngayVaoMacDinh(l);
+  /* Cấp sẵn đủ mã cho cả lô TRƯỚC khi chạy — xem capMaHVLo(). */
+  const maLo = capMaHVLo(ds.length);
+  let soDaCap = 0;
   const viec = ds.map(function(x){
     /* Nhận dạng bằng MÃ. Bản ghi cũ chưa có mã thì dò theo tên và SĐT — đúng
        cách dò của xacNhanXepTuChoXep, không mở cửa thứ hai. */
@@ -12379,7 +13096,7 @@ function chotMoLop(lopId){
     };
     const buoc = hv ? ghiDanh(hv.id)
       : db.collection('fcv_hocvien').add({
-          maHV: nextMaHV(), hoTen:x.hoTen, tenTA:'', ngaySinh:'', gioiTinh:'',
+          maHV: maLo[soDaCap++], hoTen:x.hoTen, tenTA:'', ngaySinh:'', gioiTinh:'',
           tenPH:'', sdtPH:x.sdt||'', truong:'', nguon:'Khác', dongYHinhAnh:false,
           ngayTao:todayISO(), ghiChu:'Từ chốt mở lớp ' + (l.maLop || '')
         }).then(function(ref){ return ghiDanh(ref.id); });
@@ -12765,6 +13482,7 @@ function ghiChuHocPhiDD(gd){
      — thứ dùng để thanh toán hợp đồng giảng dạy — in ra "Chưa đóng HP" cho
      một em đã được miễn toàn bộ. Trường lưu chỉ còn để truy vấn, không còn
      là nguồn sự thật. */
+  if(!hocPhiXacDinhDuoc(gd)) return 'HP chưa xác định';
   const phai = hocPhiPhaiDong(gd);
   if(!phai) return trangThaiHPTheo(gd, khoanThu(gd)) === 'Chưa đóng' ? 'Chưa đóng HP' : '';
   return conNoCua(gd) > 0 ? 'Còn nợ HP' : 'Đã đóng HP';
@@ -13253,6 +13971,13 @@ function danhLaiSoBuoi(lopId){
   }).catch(fsErr);
 }
 
+/* Buổi điểm danh vừa ghi trong phiên này. buoiHocList do Firestore đẩy về chậm
+   hơn lệnh ghi, nên phép chặn trùng bên dưới nhìn vào đó là nhìn vào quá khứ —
+   đúng lỗ hổng đã sinh 17 hồ sơ thừa ở lớp SB. Một buổi dạy ghi đôi là một buổi
+   dạy TRẢ TIỀN HAI LẦN. (18/12/2026) */
+let buoiDaGhiPhienNay = {};
+function khoaBuoi(lopId, ngay){ return lopId + '|' + ngay; }
+
 function luuDiemDanh(){
   if(!hasPerm('diemDanh')){ showToast('Bạn không có quyền điểm danh'); return; }
   const l = lopList.find(function(x){ return x.id===ddLopId; });
@@ -13286,6 +14011,9 @@ function luuDiemDanh(){
      Chặn hẳn chứ không hỏi: không có tình huống nghiệp vụ nào cần hai bản ghi
      cho một buổi, và người dùng có đường đi đúng là mở lại buổi đã có.
      (Ban thẩm định 12/11/2026) */
+  if(!ddDocId && buoiDaGhiPhienNay[khoaBuoi(ddLopId, ddNgay)]){
+    showToast('Buổi này vừa được lưu xong. Mở lại lớp để sửa, đừng lưu thêm — '
+      + 'lưu thêm là tính thành hai buổi dạy phải trả tiền.'); return; }
   if(!ddDocId){
     const trung = buoiHocList.filter(function(b){
       return b.lopId === ddLopId && (b.ngay || '') === ddNgay; });
@@ -13323,12 +14051,22 @@ function luuDiemDanh(){
   if(!ddDocId){
     data.buoiSo = buoiCuaLop(ddLopId).filter(function(b){ return (b.ngay||'') < ddNgay; }).length + 1;
   }
+  const kGhi = 'luuDiemDanh|' + ddLopId + '|' + ddNgay;
+  if(!batDauGhiMoi(kGhi, !!ddDocId)) return;
+  /* Ghi vào trí nhớ phiên NGAY, trước lệnh ghi — không đợi .then(). Đợi .then()
+     thì khoảng giữa vẫn hở đúng bằng thời gian mạng chậm, tức đúng lúc người
+     dùng bấm lại. */
+  if(!ddDocId) buoiDaGhiPhienNay[khoaBuoi(ddLopId, ddNgay)] = 1;
   const p = ddDocId? db.collection('fcv_buoihoc').doc(ddDocId).update(data) : db.collection('fcv_buoihoc').add(data);
   p.then(function(){
     showToast('✅ Đã lưu điểm danh buổi '+(data.buoiSo||ddBuoiSo)+' ngày '+fmtDate(ddNgay));
     logAct('Điểm danh lớp '+(l?l.maLop:'')+' buổi '+(data.buoiSo||ddBuoiSo)+' ngày '+fmtDate(ddNgay));
     dongDiemDanh();
-  }).catch(fsErr);
+  }).catch(function(e){
+    /* Ghi hỏng thì gỡ trí nhớ ra, nếu không người dùng không lưu lại được. */
+    if(!ddDocId) delete buoiDaGhiPhienNay[khoaBuoi(ddLopId, ddNgay)];
+    fsErr(e);
+  }).then(function(){ xongGhi(kGhi); });
 }
 
 /* ===================== EXCEL XUẤT KHO THEO THÁNG =====================
@@ -13823,7 +14561,12 @@ function optionNguoi(selectedId){
       + (u.maViTri && u.maViTri === capTren ? ' (cấp trên của bạn)' : '');
   };
   const sapTen = function(a, b){ return (a.hoTen||'').localeCompare(b.hoTen||'','vi'); };
-  const ds = (usersList || []).slice();
+  /* NGƯỜI ĐÃ NGHỈ VIỆC KHÔNG CÒN LÀ NGƯỜI DUYỆT ĐƯỢC. Họ không đăng nhập được
+     nữa, nên giao việc cho họ là giao vào chỗ không ai mở. Vẫn GIỮ họ nếu
+     việc cũ đang trỏ vào — xoá khỏi ô chọn thì màn sửa việc sẽ lặng lẽ đổi
+     người duyệt sang người khác mà không ai biết. */
+  const ds = (usersList || []).filter(function(u){
+    return dangLamViec(u) || (selectedId && u.id === selectedId); });
   let h = '<option value="">— chọn người —</option>';
   const daXep = {};
   BO_PHAN_VI_TRI.forEach(function(bp){
@@ -14058,7 +14801,20 @@ function luuGiaoViec(){
   const phoiHop = Array.prototype.filter.call((oPH && oPH.options) || [],
     function(o){ return o.selected; }).map(function(o){ return o.value; });
   const tenCua = function(id){ const u=usersList.find(function(x){ return x.id===id; }); return u? u.hoTen : ''; };
+  /* MỘT NGƯỜI KHÔNG VỪA LÀM VỪA DUYỆT — CHẶN Ở CỬA GIAO VIỆC.
+     Đo thật 18/12/2026: đặt chủ trì và người phê duyệt là cùng một người thì
+     doiDuocViec() cho đóng việc thẳng, không một dấu hiệu nào. Chặn ở lúc
+     ĐÓNG thì sẽ tạo ngõ cụt — việc đã giao rồi, không ai gỡ được. Chặn ở lúc
+     GIAO thì còn sửa được ngay, chưa ai mất gì.
+     Trung tâm nhỏ, có lúc đúng là một người kiêm cả hai; nên không khoá cứng,
+     mà hỏi lại và ghi cờ tuDuyet để hậu kiểm tra ra. */
+  const tuDuyet = !!pheDuyet && pheDuyet === chuTri;
+  if(tuDuyet && !confirm('Chủ trì và người phê duyệt đang là CÙNG MỘT NGƯỜI — '
+      + 'người làm cũng là người duyệt, không còn ai soát.\n\n'
+      + 'Nếu đúng ý thì phần mềm vẫn ghi, nhưng đánh dấu việc này là TỰ DUYỆT '
+      + 'và nêu rõ trong nhật ký để Ban Giám đốc hậu kiểm.\n\nVẫn giao việc?')) return;
   db.collection('fcv_congviec').add({
+    tuDuyet: tuDuyet,
     tieuDe: tieuDe, quyTrinh: $('mVQT').value, sanPham: sanPham,
     ganVoi: vGanVoi || null,
     noiDung: $('mVNoiDung').value.trim(), hanChot: $('mVHan').value,
@@ -14071,7 +14827,11 @@ function luuGiaoViec(){
     pheDuyetUserId: pheDuyet, pheDuyetTen: tenCua(pheDuyet),
     /* Cờ này quyết định luồng: không có người duyệt thì chủ trì tự đóng. */
     khongCanDuyet: !pheDuyet,
-    trangThai: 'Mới tạo', nguoiGiao: currentUser.hoTen, tsTao: Date.now(),
+    /* Lưu MÃ người giao, không chỉ tên. Nhận diện bằng họ tên là sai khi hai
+       người trùng tên hoặc khi đổi tên tài khoản — và với việc có chủ trì là
+       người ngoài thì người giao chính là người đứng tên thay được. */
+    trangThai: 'Mới tạo', nguoiGiao: currentUser.hoTen,
+    nguoiGiaoId: currentUser.id, tsTao: Date.now(),
     lichSu: [{ts:Date.now(), nguoi:currentUser.hoTen, hanhDong:'Giao việc cho '+tenCua(chuTri)}]
   }).then(function(){
     vGanVoi = null;
@@ -14243,8 +15003,33 @@ function chuyenTrangThaiViec(id, tt, hanhDong){
      doiDuocViec(), dùng chung với chỗ vẽ nút. */
   if(!doiDuocViec(v, tt)){
     showToast('Việc này không phải lượt của bạn ở bước hiện tại'); return; }
+  /* AI BẤM THAY CHO AI — ghi vào nhật ký của chính đầu việc.
+     Uỷ quyền chuyển quyền bấm, KHÔNG chuyển trách nhiệm: QĐ 14 giữ nguyên
+     người chịu trách nhiệm là người được phân công. Nên dấu vết phải nêu cả
+     hai tên, nếu không thì sau này không ai biết người được phân công có
+     thật sự xem việc này hay không. (18/12/2026) */
+  const thayCho = (function(){
+    const ai = (tt === 'Hoàn thành' || tt === 'Chờ phê duyệt')
+      ? (v.trangThai === 'Chờ phê duyệt' ? v.pheDuyetUserId : v.xacNhanUserId)
+      : '';
+    if(!ai || ai === currentUser.id) return '';
+    const ng = (usersList || []).find(function(x){ return x.id === ai; });
+    return ng ? ng.hoTen : '';
+  })();
+  /* TỰ DUYỆT: người bấm duyệt cũng chính là chủ trì. Không chặn ở đây — chặn
+     một việc đã giao là tạo ngõ cụt — nhưng phải nói to, ở cả nhật ký việc và
+     nhật ký chung, để hậu kiểm tra ra mà không phải đi dò từng việc. */
+  const laTuDuyet = (tt === 'Hoàn thành' || tt === 'Chờ phê duyệt')
+    && v.chuTriUserId && v.chuTriUserId === currentUser.id
+    && (v.pheDuyetUserId === currentUser.id || v.xacNhanUserId === currentUser.id);
   const ls = (v.lichSu||[]).slice();
-  ls.push({ts:Date.now(), nguoi:currentUser.hoTen, hanhDong:hanhDong});
+  ls.push({ts:Date.now(), nguoi:currentUser.hoTen,
+    hanhDong: hanhDong + (thayCho ? ' (bấm thay cho ' + thayCho + ')' : '')
+      + (laTuDuyet ? ' ⚠️ TỰ DUYỆT — người làm cũng là người duyệt' : ''),
+    thayChoTen: thayCho || '', tuDuyet: !!laTuDuyet});
+  if(laTuDuyet)
+    logAct('⚠️ TỰ DUYỆT việc "' + (v.tieuDe || '') + '": ' + currentUser.hoTen
+      + ' vừa là chủ trì vừa là người duyệt');
   const data = {trangThai:tt, lichSu:ls};
   /* Tiến độ đi theo trạng thái để hai con số không bao giờ nói ngược nhau:
      vừa nhận việc là 0, đã nộp sản phẩm là 100. */
@@ -15060,6 +15845,10 @@ function luuGiayDeNghi(id){
     }).catch(fsErr);
     return;
   }
+  /* Giấy ĐỀ NGHỊ MỚI chưa có mã nào để khoá theo, nên khoá theo nội dung việc —
+     lập hai giấy khác nội dung vẫn được, lập đúp một giấy thì không. */
+  const kGhi = 'luuGiayDeNghi|moi|' + veViec;
+  if(!batDauGhi(kGhi)) return;
   /* ===== GIẤY ĐỀ NGHỊ SINH RA Ở BƯỚC "ĐỀ XUẤT", KHÔNG PHẢI "CHỜ DUYỆT"
      Theo chỉ đạo 12/11/2026: Hành chính lấy báo giá TRƯỚC khi Ban Giám đốc
      ký. Trước đây giấy lập ra là nhảy thẳng sang "Chờ duyệt", mà nút chọn
@@ -15084,7 +15873,7 @@ function luuGiayDeNghi(id){
     closeModal();
     showToast('✅ Đã gửi đề nghị, chờ Hành chính nhập báo giá');
     logAct('Lập giấy đề nghị: ' + veViec);
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 
 /* In giấy đề nghị đúng mẫu Trung tâm */
@@ -20054,12 +20843,14 @@ function luuLePhiCap(id){
   const data = {capDo: cap, hinhThuc: ht, lePhi: tien, ghiChu: $('mLPGhiChu').value.trim()};
   const cuLP = id ? (lePhiCapList || []).find(function(x){ return x.id === id; }) : null;
   const dLP = dongDauSua(data, cuLP, ['lePhi']);
+  const kGhi = 'luuLePhiCap|' + cap + '|' + ht;
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id ? db.collection('fcv_lephicap').doc(id).update(dLP)
                : db.collection('fcv_lephicap').add(dLP);
   p.then(function(){
     closeModal(); showToast('✅ Đã lưu');
     logAct((id ? 'Sửa' : 'Thêm') + ' lệ phí ' + cap + ' · ' + ht + ' · ' + fmtTien(tien) + 'đ');
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xoaLePhiCap(id, btn){
   if(!hasPerm('quanLyKyThi')){ showToast('Bạn không có quyền'); return; }
@@ -20073,6 +20864,7 @@ function xoaLePhiCap(id, btn){
 function napLePhiMacDinh(){
   if(!hasPerm('quanLyKyThi')){ showToast('Bạn không có quyền'); return; }
   if(lePhiCapList.length){ showToast('Đã có bảng lệ phí, xoá hết rồi mới nạp lại'); return; }
+  if(!batDauGhi('napLePhiMacDinh')) return;
   const mau = [
     ['Pre A1 Starters', 'Trên giấy', 1050000], ['Pre A1 Starters', 'Trên máy', 1050000],
     ['A1 Movers', 'Trên giấy', 1150000], ['A1 Movers', 'Trên máy', 1150000],
@@ -20087,7 +20879,7 @@ function napLePhiMacDinh(){
   })).then(function(){
     showToast('✅ Đã nạp ' + mau.length + ' mức lệ phí, kiểm tra lại số tiền');
     logAct('Nạp bảng lệ phí Cambridge mặc định');
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi('napLePhiMacDinh'); });
 }
 
 /* Thống kê tiền một kỳ thi theo cấp độ và hình thức */
@@ -24653,8 +25445,17 @@ function daDongKhoanKhac(gd){
   return khoanThu(gd).reduce(function(s, x){
     return s + (loaiKhoan(x) !== 'Học phí' ? (Number(x.soTien) || 0) : 0); }, 0);
 }
-/* Một chỗ duy nhất quyết trạng thái học phí, để sổ và nhãn không bao giờ lệch nhau */
+/* Một chỗ duy nhất quyết trạng thái học phí, để sổ và nhãn không bao giờ lệch nhau.
+
+   V1.61.0 — KHÔNG NÓI "ĐÃ ĐÓNG" KHI KHÔNG BIẾT PHẢI ĐÓNG BAO NHIÊU.
+   Lớp chưa ai nhập học phí và không khớp dòng bảng giá nào thì hocPhiPhaiDong
+   trả 0, nên phép so "đã thu >= phải đóng" thành 0 >= 0 và mọi em trong lớp
+   mang nhãn "Đã đóng" với công nợ 0đ. Phần mềm BIẾT là nó không biết —
+   hocPhiXacDinhDuoc() trả false ngay lúc đó — mà vẫn dán nhãn đã thu đủ.
+   Một lớp 18 em bị bỏ sót khỏi danh sách đi đòi, không có một dấu hiệu nào.
+   Nay trả về 'Chưa xác định': không ai đòi nhầm, và không ai yên tâm nhầm. */
 function trangThaiHPTheo(gd, ls){
+  if(!hocPhiXacDinhDuoc(gd)) return 'Chưa xác định';
   const tong = (ls || []).reduce(function(s, x){
     return s + (!laKhoanHuy(x) && loaiKhoan(x) === 'Học phí' ? (Number(x.soTien) || 0) : 0); }, 0);
   const phai = hocPhiPhaiDong(gd);
@@ -28454,12 +29255,35 @@ function doiNgayBaoCao(){ bcnNgay = $('bcnNgay').value || todayISO(); render(); 
 
 let bcnAn = true;
 function doiAnDongTrong(){ bcnAn = !bcnAn; render(); }
+/* SỐ ĐÃ CHỐT KHÁC SỐ TÍNH LẠI HÔM NAY Ở NHỮNG CHỖ NÀO.
+   Chốt báo cáo có lưu nguyên si bộ số vào fcv_bcngay.soLieu, nhưng màn hình
+   và nút xuất Excel đều TÍNH LẠI từ dữ liệu hiện tại rồi dán nhãn "✔ Đã chốt"
+   lên trên. Dữ liệu vận hành thay đổi sau khi chốt là chuyện thường — Kế toán
+   ghi bù một phiếu thu, Học vụ sửa một buổi điểm danh — nên tờ báo cáo đã ký
+   và tờ in ra hôm nay mang hai bộ số khác nhau dưới cùng một dấu chốt.
+   Bộ số đã lưu nằm đó suốt mà không ai đọc.
+   Nay: đã chốt thì BÀY SỐ ĐÃ CHỐT, và nếu tính lại ra khác thì nói rõ khác
+   ở đâu — không âm thầm chọn một trong hai. (18/12/2026) */
+function soLechSauChot(daChot, bcMoi){
+  if(!daChot || !daChot.soLieu || !bcMoi) return [];
+  const cu = daChot.soLieu, ra = [];
+  Object.keys(cu).forEach(function(k){
+    const a = cu[k], b = bcMoi[k];
+    if(typeof a !== 'number' || typeof b !== 'number') return;
+    if(a !== b) ra.push({truong: k, chot: a, moi: b});
+  });
+  return ra;
+}
+
 function viewBaoCaoNgay(){
   if(!bcnNgay) bcnNgay = todayISO();
   const ngays = [addDaysISO(bcnNgay,-2), addDaysISO(bcnNgay,-1), bcnNgay];
   const bcs = ngays.map(tinhBaoCaoNgay);
-  const bc = bcs[2];
   const daChot = bcNgayList.find(function(x){ return x.ngay===bcnNgay; });
+  const lech = daChot ? soLechSauChot(daChot, bcs[2]) : [];
+  /* Đã chốt thì cột hôm nay lấy SỐ ĐÃ CHỐT, không lấy số tính lại. */
+  if(daChot && daChot.soLieu) bcs[2] = daChot.soLieu;
+  const bc = bcs[2];
   const luuY = luuYTrongNgay(bc);
 
   let h = '<div class="card"><h3>Báo cáo ngày</h3>'
@@ -28469,7 +29293,18 @@ function viewBaoCaoNgay(){
     + '<div class="small muted" style="margin-top:8px;">Các chỉ tiêu theo mẫu báo cáo của Trung tâm, '
     + 'tự tổng hợp từ dữ liệu đã nhập trong ngày. Dữ liệu nhập hàng loạt từ Excel không tính là phát sinh mới.</div>'
     + (daChot? '<div class="small" style="margin-top:8px;color:var(--ok);"><b>✔ Đã chốt</b> lúc '
-        + fmtTs(daChot.ts)+' bởi '+esc(daChot.nguoiLap)+'</div>'
+        + fmtTs(daChot.ts)+' bởi '+esc(daChot.nguoiLap)
+        + ' — bảng dưới đang hiện <b>số đã chốt</b>, không phải số tính lại hôm nay.</div>'
+      + (lech.length
+         ? '<div class="small" style="margin-top:8px;padding:9px 11px;border-radius:9px;'
+           + 'background:var(--warn-bg);color:var(--warn-ink);line-height:1.75;">'
+           + '<b>⚠️ Dữ liệu đã thay đổi sau khi chốt — ' + lech.length + ' chỉ tiêu lệch:</b><br>'
+           + lech.slice(0, 8).map(function(x){
+               return '· ' + esc(x.truong) + ': chốt <b>' + fmtTien(x.chot)
+                 + '</b> → tính lại <b>' + fmtTien(x.moi) + '</b>'; }).join('<br>')
+           + (lech.length > 8 ? '<br>· …và ' + (lech.length - 8) + ' chỉ tiêu nữa' : '')
+           + '<br>Bản đã ký giữ số chốt. Muốn lấy số mới thì "Mở lại để sửa" rồi chốt lại.</div>'
+         : '')
         + (moDuocSoDaChot()
            ? '<button class="btn btn-sm" style="margin-top:8px;" '
              + 'onclick="moLaiBaoCaoNgay(\'' + daChot.id + '\',this)">Mở lại để sửa</button>' : '')
@@ -28611,6 +29446,10 @@ function xuatExcelNgay(){
   if(typeof ExcelJS==='undefined'){ showToast('Thư viện Excel chưa tải xong, thử lại sau vài giây'); return; }
   const ngays = [addDaysISO(bcnNgay,-2), addDaysISO(bcnNgay,-1), bcnNgay];
   const bcs = ngays.map(tinhBaoCaoNgay);
+  /* File xuất ra phải trùng tờ đã ký. Trước đây nút này tính lại từ đầu, nên
+     in hai lần cách nhau một ngày là ra hai bộ số dưới cùng một dấu chốt. */
+  const chotXuat = bcNgayList.find(function(x){ return x.ngay===bcnNgay; });
+  if(chotXuat && chotXuat.soLieu) bcs[2] = chotXuat.soLieu;
   const bc = bcs[2];
   const wb = new ExcelJS.Workbook();
   wb.creator = 'FLIC DNTU';
@@ -28666,11 +29505,29 @@ function tinhBaoCaoThang(thang){
   const trong = function(iso){ return iso && iso.slice(0,7)===thang; };
   const hvMoi = hocVienMoiTrongKy(trong);
   const gdMoi = hvMoi.ds;
-  const gdNghi = ghiDanhList.filter(function(g){ return trong(g.ngayRa) && g.trangThai!=='Hoàn thành'; });
+  /* "HỌC VIÊN NGHỈ" LÀ NGƯỜI RỜI TRUNG TÂM, KHÔNG PHẢI MỌI HỒ SƠ ĐÓNG LẠI.
+     Phép lọc cũ chỉ trừ 'Hoàn thành', nên BẢO LƯU (em sẽ quay lại) và CHUYỂN
+     LỚP (em vẫn đang học, chỉ đổi lớp) đều bị đếm thành bỏ học. Đo thật
+     18/12/2026: 1 em bỏ học thành con số 3. Tỷ lệ rơi rụng báo lên Ban Giám
+     đốc gấp ba lần sự thật, và quyết định dựa trên nó là quyết định sai.
+     Nay tách ba con số, mỗi con số gọi đúng tên của nó. */
+  const raTrongThang = ghiDanhList.filter(function(g){ return trong(g.ngayRa); });
+  const gdNghi = raTrongThang.filter(function(g){
+    return g.trangThai !== 'Hoàn thành' && g.trangThai !== 'Bảo lưu'
+        && (g.lyDoRa || '') !== 'Chuyển lớp'; });
+  const gdBaoLuu = raTrongThang.filter(function(g){ return g.trangThai === 'Bảo lưu'; });
+  const gdChuyenLop = raTrongThang.filter(function(g){ return (g.lyDoRa || '') === 'Chuyển lớp'; });
 
   const gomTien = gomTienTheoHinhThuc(function(x){ return trong(x.ngay); });
   const tienMat = gomTien.tienMat, ck = gomTien.chuyenKhoan + gomTien.quetThe;
   const khac = gomTien.khac;
+  /* gomTienTheoHinhThuc() cộng MỌI khoản thu: học phí, tiền sách, lệ phí thi,
+     trả trước, đồng phục. Báo cáo tháng lại dán nhãn "Tổng thu học phí" lên
+     con số đó. Đo thật: thu 5.000.000đ học phí + 180.000đ sách + 1.050.000đ
+     lệ phí thi ra dòng "Tổng thu học phí 6.230.000đ". Ai đối chiếu sổ học phí
+     cũng thấy lệch mà không biết lệch ở đâu. Nay tách riêng phần học phí. */
+  const thuHocPhi = gomTienTheoHinhThuc(function(x){
+    return trong(x.ngay) && loaiKhoan(x) === 'Học phí'; }).tong;
 
   const lopDangHoc = lopList.filter(function(l){ return l.trangThai==='Đang học'; });
   const tongSiSo = lopDangHoc.reduce(function(s,l){ return s+siSoLop(l.id); },0);
@@ -28711,8 +29568,10 @@ function tinhBaoCaoThang(thang){
   return {
     thang:thang,
     hocVienMoi:gdMoi.length, hvChuaRoNgay:hvMoi.chuaRo.length,
-    hocVienNghi:gdNghi.length,
+    hocVienNghi:gdNghi.length, hocVienBaoLuu:gdBaoLuu.length,
+    hocVienChuyenLop:gdChuyenLop.length,
     tienMat:tienMat, chuyenKhoan:ck, khac:khac, tongThu:tienMat+ck+khac,
+    thuHocPhi:thuHocPhi, thuKhoanKhac:(tienMat+ck+khac)-thuHocPhi,
     soLopDangHoc:lopDangHoc.length, tongSiSo:tongSiSo,
     siSoTB: lopDangHoc.length? tongSiSo/lopDangHoc.length : 0,
     lopMoMoi:lopMoMoi.length, lopKetThuc:lopKetThuc.length,
@@ -28722,6 +29581,13 @@ function tinhBaoCaoThang(thang){
     khachThuVe: ts.khachMoi, chotCuaKhach: ts.chotCuaKhach,
     leadTheoNguon:leadTheoNguon,
     kqKyThi:kqKyThi, chiIn:chiIn, soPhieuIn:phieuIn.length,
+    /* BỐN CON SỐ DƯỚI ĐÂY LÀ SỐ CỦA HÔM NAY, KHÔNG PHẢI SỐ CỦA THÁNG.
+       lopList và công nợ chỉ có trạng thái HIỆN TẠI — phần mềm không lưu ảnh
+       chụp từng tháng, nên không có cách nào tính lại "tháng 9 có bao nhiêu
+       lớp đang học". Trước đây chúng nằm lẫn giữa các con số tháng dưới tiêu
+       đề "Báo cáo tháng 9", nên người đọc tưởng đó là số tháng 9.
+       Không giả vờ tính được: tách ra, gọi đúng tên, ghi rõ ngày chốt số. */
+    soLieuHomNay: true, ngayChotSo: todayISO(),
     congNo: tongCongNo()
   };
 }
@@ -28735,11 +29601,8 @@ function viewBaoCaoThang(){
     + '<input type="month" id="bctThang" value="'+bctThang+'" onchange="doiThangBaoCao()">'
     + '<div class="small muted" style="margin-top:8px;">Tổng hợp toàn bộ hoạt động trong tháng, tự tính từ dữ liệu vận hành.</div></div>';
 
-  h += '<div class="card"><h3>Đào tạo</h3>'
+  h += '<div class="card"><h3>Đào tạo trong tháng</h3>'
     + '<div class="grid">'
-    + '<div class="stat"><div class="lbl">Lớp đang học</div><div class="val">'+b.soLopDangHoc+'</div></div>'
-    + '<div class="stat"><div class="lbl">Tổng sĩ số</div><div class="val">'+b.tongSiSo+'</div></div>'
-    + '<div class="stat"><div class="lbl">Sĩ số TB/lớp</div><div class="val">'+fmtNum(b.siSoTB,1)+'</div></div>'
     + '<div class="stat"><div class="lbl">Lớp khai giảng</div><div class="val">'+b.lopMoMoi+'</div></div>'
     + '<div class="stat"><div class="lbl">Lớp kết thúc</div><div class="val">'+b.lopKetThuc+'</div></div>'
     + '<div class="stat"><div class="lbl">Buổi đã dạy</div><div class="val">'+b.soBuoi+'</div></div>'
@@ -28752,7 +29615,21 @@ function viewBaoCaoThang(){
     + '<div class="stat"><div class="lbl">Khách mới</div><div class="val">'+b.leadMoi+'</div></div>'
     + '<div class="stat"><div class="lbl">Nhập học</div><div class="val" style="color:var(--ok);">'+b.leadNhapHoc+'</div></div>'
     + oTyLe('Tỷ lệ chuyển đổi', b.tyLeChuyenDoi, null, {ico:'🎯', le:1})
-    + '<div class="stat"><div class="lbl">Học viên nghỉ</div><div class="val" style="color:var(--danger);">'+b.hocVienNghi+'</div></div>'
+    + '<div class="stat"><div class="lbl">Học viên mới</div><div class="val">'+b.hocVienMoi+'</div></div>'
+    + '</div>'
+    /* BA VIỆC KHÁC NHAU, BA Ô RIÊNG. Gộp lại thành "Học viên nghỉ" là báo
+       tỷ lệ rơi rụng cao gấp ba lần sự thật cho Ban Giám đốc. */
+    + '<div class="grp-head" style="margin-top:14px;">Rời lớp trong tháng — ba việc khác nhau</div>'
+    + '<div class="grid">'
+    + '<div class="stat" style="'+(b.hocVienNghi?'background:var(--danger-bg);':'')+'">'
+    + '<div class="lbl" style="'+(b.hocVienNghi?'color:var(--danger-ink);':'')+'">Bỏ học</div>'
+    + '<div class="val" style="'+(b.hocVienNghi?'color:var(--danger-ink);':'')+'">'+b.hocVienNghi+'</div>'
+    + '<div class="small '+(b.hocVienNghi?'':'muted')+'" style="'
+    + (b.hocVienNghi?'color:var(--danger-ink);':'')+'margin-top:2px;">rời trung tâm</div></div>'
+    + '<div class="stat"><div class="lbl">Bảo lưu</div><div class="val">'+b.hocVienBaoLuu+'</div>'
+    + '<div class="small muted" style="margin-top:2px;">sẽ quay lại</div></div>'
+    + '<div class="stat"><div class="lbl">Chuyển lớp</div><div class="val">'+b.hocVienChuyenLop+'</div>'
+    + '<div class="small muted" style="margin-top:2px;">vẫn đang học</div></div>'
     + '</div>';
   const nguonKeys = Object.keys(b.leadTheoNguon).sort(function(x,y){ return b.leadTheoNguon[y]-b.leadTheoNguon[x]; });
   if(nguonKeys.length){
@@ -28763,17 +29640,43 @@ function viewBaoCaoThang(){
   }
   h += '</div>';
 
-  h += '<div class="card"><h3>Tài chính</h3>'
+  h += '<div class="card"><h3>Tài chính trong tháng</h3>'
     + '<div class="row"><span class="muted">Thu tiền mặt</span><span>'+fmtTien(b.tienMat)+'</span></div>'
     + '<div class="row"><span class="muted">Thu chuyển khoản</span><span>'+fmtTien(b.chuyenKhoan)+'</span></div>'
     + (b.khac? '<div class="row"><span class="muted">Hình thức khác</span><span>'+fmtTien(b.khac)+'</span></div>':'')
+    /* Dòng này gộp MỌI khoản thu. Gọi nó là "học phí" thì ai đối chiếu sổ học
+       phí cũng thấy lệch mà không biết lệch ở đâu. */
     + '<div class="row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;font-weight:700;">'
-    + '<span>Tổng thu học phí</span><span>'+fmtTien(b.tongThu)+'</span></div>'
-    + '<div class="row" style="margin-top:8px;"><span class="muted">Chi in ấn đã thanh toán · '+b.soPhieuIn+' phiếu</span>'
+    + '<span>Tổng thu mọi khoản</span><span>'+fmtTien(b.tongThu)+'</span></div>'
+    + '<div class="row" style="margin-top:6px;"><span class="muted">— trong đó học phí</span>'
+    + '<span style="font-weight:600;">'+fmtTien(b.thuHocPhi)+'</span></div>'
+    + '<div class="row"><span class="muted">— các khoản khác (sách, lệ phí thi, trả trước…)</span>'
+    + '<span>'+fmtTien(b.thuKhoanKhac)+'</span></div>'
+    + '<div class="row" style="margin-top:10px;"><span class="muted">Chi in ấn đã thanh toán · '+b.soPhieuIn+' phiếu</span>'
     + '<span>'+fmtTien(b.chiIn)+'</span></div>'
-    + '<div class="row" style="margin-top:8px;"><span class="muted">Công nợ học phí còn lại</span>'
-    + '<span style="color:'+(b.congNo?'var(--danger)':'inherit')+';">'+fmtTien(b.congNo)+'</span></div>'
     + '</div>';
+
+  /* BỐN CON SỐ CỦA HÔM NAY, ĐỂ RIÊNG MỘT KHỐI.
+     lopList và công nợ chỉ có trạng thái HIỆN TẠI; phần mềm không chụp lại
+     từng tháng nên không tính được "tháng 9 có bao nhiêu lớp đang học".
+     Trước đây bốn số này nằm lẫn giữa các số tháng dưới tiêu đề "Báo cáo
+     tháng 9" — người đọc không có cách nào biết chúng là số hôm nay.
+     Không giả vờ tính được: tách ra, ghi rõ ngày. */
+  h += '<div class="card" style="border-color:var(--warn);">'
+    + '<h3 style="margin:0 0 4px;">Số liệu HÔM NAY · ' + fmtDate(b.ngayChotSo) + '</h3>'
+    + '<div class="small muted" style="line-height:1.75;">Bốn con số dưới đây <b>không phải số của '
+    + 'tháng ' + esc(b.thang) + '</b>. Phần mềm chỉ giữ trạng thái hiện tại của lớp và công nợ, '
+    + 'không chụp lại từng tháng, nên không có cách nào tính lại số của tháng đã qua. '
+    + 'Tách ra để không ai đọc nhầm.</div>'
+    + '<div class="grid" style="margin-top:10px;">'
+    + '<div class="stat"><div class="lbl">Lớp đang học</div><div class="val">'+b.soLopDangHoc+'</div></div>'
+    + '<div class="stat"><div class="lbl">Tổng sĩ số</div><div class="val">'+b.tongSiSo+'</div></div>'
+    + '<div class="stat"><div class="lbl">Sĩ số TB/lớp</div><div class="val">'+fmtNum(b.siSoTB,1)+'</div></div>'
+    + '<div class="stat" style="'+(b.congNo?'background:var(--danger-bg);':'')+'">'
+    + '<div class="lbl" style="'+(b.congNo?'color:var(--danger-ink);':'')+'">Công nợ còn lại</div>'
+    + '<div class="val" style="font-size:17px;'+(b.congNo?'color:var(--danger-ink);':'')+'">'
+    + fmtTrieu(b.congNo)+'</div></div>'
+    + '</div></div>';
 
   if(b.kqKyThi.length){
     h += '<div class="card"><h3>Khảo thí</h3><div class="tbl-wrap"><table><thead><tr>'
@@ -28803,10 +29706,7 @@ function xuatExcelThang(){
   ws.addRow([]);
   const muc = function(ten){ ws.addRow([ten]); ws.getRow(ws.rowCount).font = {bold:true}; };
   const d = function(a,c){ ws.addRow([a,c]); };
-  muc('ĐÀO TẠO');
-  d('Lớp đang học', b.soLopDangHoc);
-  d('Tổng sĩ số', b.tongSiSo);
-  d('Sĩ số bình quân mỗi lớp', Number(b.siSoTB.toFixed(1)));
+  muc('ĐÀO TẠO TRONG THÁNG');
   d('Lớp khai giảng trong tháng', b.lopMoMoi);
   d('Lớp kết thúc trong tháng', b.lopKetThuc);
   d('Số buổi đã dạy', b.soBuoi);
@@ -28817,15 +29717,26 @@ function xuatExcelThang(){
   d('Khách tiềm năng mới', b.leadMoi);
   d('Số nhập học', b.leadNhapHoc);
   d('Tỷ lệ chuyển đổi (%)', b.tyLeChuyenDoi===null? '' : Number(b.tyLeChuyenDoi.toFixed(1)));
-  d('Học viên nghỉ trong tháng', b.hocVienNghi);
+  d('Bỏ học trong tháng (rời trung tâm)', b.hocVienNghi);
+  d('Bảo lưu trong tháng (sẽ quay lại)', b.hocVienBaoLuu);
+  d('Chuyển lớp trong tháng (vẫn đang học)', b.hocVienChuyenLop);
   Object.keys(b.leadTheoNguon).forEach(function(k){ d('  Nguồn: '+k, b.leadTheoNguon[k]); });
   ws.addRow([]);
-  muc('TÀI CHÍNH');
+  muc('TÀI CHÍNH TRONG THÁNG');
   d('Thu tiền mặt', b.tienMat);
   d('Thu chuyển khoản', b.chuyenKhoan);
-  d('Tổng thu học phí', b.tongThu);
+  d('Tổng thu mọi khoản', b.tongThu);
+  d('  Trong đó học phí', b.thuHocPhi);
+  d('  Các khoản khác (sách, lệ phí thi, trả trước…)', b.thuKhoanKhac);
   d('Chi in ấn đã thanh toán', b.chiIn);
-  d('Công nợ học phí còn lại', b.congNo);
+  ws.addRow([]);
+  /* Bốn con số này là của HÔM NAY. Trong file Excel càng phải ghi rõ, vì file
+     được gửi đi và đọc lại sau nhiều tháng, không còn ai nhớ nó tính lúc nào. */
+  muc('SỐ LIỆU HÔM NAY · ' + fmtDate(b.ngayChotSo) + ' — KHÔNG PHẢI SỐ CỦA THÁNG ' + b.thang);
+  d('Lớp đang học', b.soLopDangHoc);
+  d('Tổng sĩ số', b.tongSiSo);
+  d('Sĩ số bình quân mỗi lớp', Number(b.siSoTB.toFixed(1)));
+  d('Công nợ còn lại', b.congNo);
   if(b.kqKyThi.length){
     ws.addRow([]);
     muc('KHẢO THÍ');
@@ -29098,8 +30009,11 @@ function luuGiaoVien(id){
   const trung = giaoVienList.some(function(x){
     return x.id!==id && stripDia(x.tenGoi||x.hoTen)===stripDia(data.tenGoi); });
   if(trung){ showToast('Đã có giáo viên tên này trong danh mục'); return; }
+  const kGhi = 'luuGiaoVien|moi';
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id? db.collection('fcv_giaovien').doc(id).update(data) : db.collection('fcv_giaovien').add(data);
-  p.then(function(){ closeModal(); showToast('✅ Đã lưu '+data.tenGoi); logAct((id?'Sửa':'Thêm')+' giáo viên '+data.tenGoi); }).catch(fsErr);
+  p.then(function(){ closeModal(); showToast('✅ Đã lưu '+data.tenGoi); logAct((id?'Sửa':'Thêm')+' giáo viên '+data.tenGoi); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xoaGiaoVien(id, btn){
   if(!canQuyen('xoaGiaoVien')) return;
@@ -29260,6 +30174,8 @@ function luuHocBu(buoiNgay){
   if(!canQuyen('luuHocBu')) return;
   const gd = ghiDanhList.find(function(x){ return x.id===$('mHBGhiDanh').value; });
   if(!gd){ showToast('Chưa chọn học viên'); return; }
+  const kGhi = 'luuHocBu|' + gd.id + '|' + $('mHBNgay').value;
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_hocbu').add({
     loai:$('mHBLoai').value, hocVienId:gd.hocVienId, lopId:gd.lopId,
     tenHocVien:tenHocVien(gd.hocVienId), maLop:maLopCua(gd.lopId),
@@ -29267,7 +30183,8 @@ function luuHocBu(buoiNgay){
     noiDung:$('mHBNoiDung').value.trim(), lyDo:$('mHBLyDo').value.trim(),
     buoiNgay: buoiNgay||'', trangThai:'Đã hẹn',
     nguoiTao:currentUser.hoTen, ngayTao:todayISO()
-  }).then(function(){ closeModal(); showToast('✅ Đã sắp xếp buổi học'); }).catch(fsErr);
+  }).then(function(){ closeModal(); showToast('✅ Đã sắp xếp buổi học'); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function doiTrangThaiHocBu(id, tt){
   if(!canQuyen('doiTrangThaiHocBu')) return;
@@ -30865,12 +31782,15 @@ function luuChiPhiQC(){
   if(thieuGhiRo('mCPKenh', 'mCPKenhKhac')){
     showToast('Chọn kênh Khác thì ghi rõ là kênh nào, để còn tính hiệu quả từng kênh');
     return; }
+  const kGhi = 'luuChiPhiQC|' + st + '|' + ($('mCPNgay') ? $('mCPNgay').value : '');
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_chiphiqc').add({
     kenh:$('mCPKenh').value, kenhKhac: docGhiRo('mCPKenh', 'mCPKenhKhac'),
     chienDichId:$('mCPChienDich').value,
     ngay:$('mCPNgay').value, soTien:st, noiDung:$('mCPNoiDung').value.trim(),
     soPhieuChi:$('mCPPhieu').value.trim(), nguoiNhap:currentUser.hoTen, ts:Date.now()
-  }).then(function(){ closeModal(); showToast('✅ Đã ghi '+fmtTien(st)+'đ'); logAct('Ghi chi phí quảng cáo'); }).catch(fsErr);
+  }).then(function(){ closeModal(); showToast('✅ Đã ghi '+fmtTien(st)+'đ'); logAct('Ghi chi phí quảng cáo'); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 
 /* ================= ĐỊNH MỨC THỜI GIAN ================= */
@@ -32133,7 +33053,30 @@ function duyetHanhChinh(id){
   if(!p || p.trangThai !== 'Chờ Hành chính duyệt') return;
   /* Đường duyệt DỨT ĐIỂM dưới hạn mức nguy hiểm hơn cả: chính mình lập rồi
      chính mình khép, hàng ra khỏi kho mà không ai khác nhìn thấy. */
+  /* NGÕ CỤT: người lập phiếu là NGƯỜI DUY NHẤT giữ quyền quanLyKho.
+     Chốt "người lập không tự duyệt" là đúng, nhưng khi chỉ có một người giữ
+     quyền thì nó không còn là chốt kiểm soát — nó là một cánh cửa khoá cả hai
+     chiều, và phiếu nằm lại vĩnh viễn, không lời giải thích nào.
+     Lối ra KHÔNG phải là nới chốt. Lối ra là ĐẨY LÊN: phiếu bỏ qua bước Hành
+     chính, trình thẳng Ban Giám đốc. Vẫn đủ hai người nhìn, vẫn không ai tự
+     duyệt phiếu của mình, và việc đi tiếp được. (18/12/2026) */
   if(chinhMinhLapPhieu(p)){
+    if(soNguoiCoQuyen('quanLyKho') <= 1){
+      if(!confirm('Phiếu ' + p.maPhieu + ' do chính anh chị lập, mà hiện chỉ có MỘT người '
+        + 'giữ quyền quản lý kho — không còn ai khác duyệt bước Hành chính.\n\n'
+        + 'Bấm Đồng ý thì phiếu BỎ QUA bước Hành chính và trình thẳng Ban Giám đốc.\n'
+        + 'Người lập vẫn không tự duyệt phiếu của mình — Ban Giám đốc là người duyệt.')) return;
+      db.collection('fcv_phieukho').doc(id).update({
+        trangThai: 'Chờ Ban Giám đốc duyệt',
+        boQuaHanhChinh: true,
+        lichSu: themLichSuKho(p, 'Bỏ qua bước Hành chính và trình thẳng Ban Giám đốc — '
+          + 'người lập là người duy nhất giữ quyền quản lý kho')
+      }).then(function(){
+        showToast('✅ Đã trình thẳng Ban Giám đốc');
+        logAct('Phiếu kho ' + p.maPhieu + ' bỏ qua bước Hành chính (chỉ một người giữ quyền kho)');
+      }).catch(fsErr);
+      return;
+    }
     showToast('Phiếu này do chính anh chị lập — người lập không tự duyệt phiếu '
       + 'của mình được. Nhờ người khác trong bộ phận duyệt.');
     return;
@@ -32185,6 +33128,12 @@ function duyetHanhChinh(id){
    tuLapTuDuyet() so theo VỊ TRÍ (bộ phận); đây so theo TÀI KHOẢN, chặt hơn
    một bậc: cùng bộ phận còn trình lên được, chính mình thì không.
    (Ban thẩm định 12/11/2026) */
+/* Còn ai khác đang làm việc giữ quyền này không — dùng để biết một chốt
+   kiểm soát có thật sự thực hiện được, hay nó đang khoá chết cả luồng. */
+function soNguoiCoQuyen(quyen){
+  return (usersList || []).filter(function(u){
+    return dangLamViec(u) && u.quyen && u.quyen[quyen]; }).length;
+}
 function chinhMinhLapPhieu(p){
   if(!p || !currentUser) return false;
   if(p.nguoiLapId) return p.nguoiLapId === currentUser.id;
@@ -34382,7 +35331,18 @@ function lapPhieuXuatSach(hangId){
     trangThai: 'Chờ Hành chính duyệt',
     lyDo: 'Phát sách cho học viên lớp ' + lop.join(', '),
     dong: [{hangId: hangId, tenHang: hang.ten, dvt: hang.dvt || 'cuốn',
-            soLuong: sl, donGia: Number(hang.donGia) || 0}],
+            /* GIÁ BÁN, không phải giá nhập. donGia trên DÒNG PHIẾU là giá của
+               giao dịch với học viên — tienSachPhaiDong() đọc đúng số này làm
+               tiền sách phải thu, và bộ kiểm test-sach-motcua đã khai rõ hợp
+               đồng đó từ V1.31.0. Chỗ này lại điền hang.donGia, tức giá NHẬP
+               KHO, nên phát sách xong là tiền phải thu tụt xuống giá nhập:
+               sách nhập 85.000đ bán 180.000đ thì mỗi em hụt 95.000đ, im lặng,
+               không cảnh báo nào. Em đã được DUYỆT MIỄN 100% còn tệ hơn —
+               khoản miễn ghi theo giá bán 180.000đ, nghĩa vụ tụt còn 85.000đ,
+               dư 95.000đ miễn vượt mức không hiện ở bất kỳ sổ nào.
+               giaBanSach() lấy giaBan, thiếu thì mới lùi về donGia danh mục.
+               (18/12/2026) */
+            soLuong: sl, donGia: giaBanSach(hang)}],
     ghiChu: 'Phiếu gom từ đối soát sách — ' + sl + ' em đã nhận sách theo ghi nhận của Học vụ',
     boPhan: 'hocVu', tenBoPhan: 'Học vụ',
     ngayCan: todayISO(),
@@ -37436,6 +38396,7 @@ function viewHeThong(){
   if(sec==='thamSo')  return viewThamSo();
   if(sec==='nhapLieu')return viewNhapLieu();
   if(sec==='donKhach')return viewDonKhach();
+  if(sec==='raTrungDL')return viewRaTrungDL();
   if(sec==='raTrung')return viewRaTrung();
   if(sec==='nhatKy')  return viewNhatKy();
   if(sec==='banGiao') return viewNhatKyBanGiao();
@@ -37787,6 +38748,42 @@ function formTaiKhoan(id){
        Nói rõ giới hạn ngay trên form: đây là KHAI BÁO tổ chức, phần mềm
        KHÔNG tự chuyển quyền — hứa chuyển quyền mà không chuyển còn tệ hơn
        không hứa. (Ban thẩm định 12/11/2026) */
+    +'<div class="grp-head" style="margin-top:18px;">Trạng thái làm việc</div>'
+    +'<select id="mUTrangThaiNS">'
+      + TRANG_THAI_NHAN_SU.map(function(t){
+          return '<option' + ((v.trangThaiNS || 'Đang làm việc') === t ? ' selected' : '')
+            + '>' + esc(t) + '</option>'; }).join('')
+    +'</select>'
+    +'<div class="small muted" style="line-height:1.75;margin-top:6px;">'
+      +'Đặt <b>Đã nghỉ việc</b> thì tài khoản <b>không đăng nhập được nữa</b> và thôi hiện '
+      +'trong các ô chọn người duyệt, nhưng <b>hồ sơ vẫn giữ nguyên</b>: tên người này trên '
+      +'các việc đã duyệt, phiếu đã ký và nhật ký cũ không mất. Xoá tài khoản mới là mất vết.</div>'
+    /* UỶ QUYỀN DUYỆT KHI VẮNG MẶT. Bộ máy thayMatDuocCho() đã đọc ba trường này
+       từ lâu và chạy đúng, nhưng KHÔNG CÓ MÀN NÀO GHI chúng — nên tính năng
+       nằm im, chưa ai dùng được, và người duyệt đi vắng là việc đứng lại,
+       không có đường vòng nào. (18/12/2026) */
+    +'<div class="grp-head" style="margin-top:18px;">Uỷ quyền duyệt khi vắng mặt</div>'
+    +'<label style="margin-top:0;">Uỷ quyền cho</label>'
+    +'<select id="mUUyQuyen"><option value="">— không uỷ quyền —</option>'
+      + (usersList || []).filter(function(u){ return (!id || u.id !== id) && dangLamViec(u); })
+          .map(function(u){
+            return '<option value="' + esc(u.id) + '"'
+              + (v.uyQuyenCho === u.id ? ' selected' : '') + '>'
+              + esc(u.hoTen) + ' · ' + esc(tenViTri(u.maViTri) || u.maViTri)
+              + '</option>'; }).join('')
+    +'</select>'
+    +'<div class="row wrap" style="gap:9px;margin-top:10px;">'
+      +'<div style="flex:1;min-width:150px;"><label style="margin-top:0;">Từ ngày</label>'
+        +'<input type="date" id="mUUyTu" value="'+esc(v.uyQuyenTu||'')+'"></div>'
+      +'<div style="flex:1;min-width:150px;"><label style="margin-top:0;">Đến ngày</label>'
+        +'<input type="date" id="mUUyDen" value="'+esc(v.uyQuyenDen||'')+'"></div>'
+    +'</div>'
+    +'<div class="small" style="margin-top:9px;padding:9px 11px;border-radius:9px;'
+      +'background:var(--warn-bg);color:var(--warn-ink);line-height:1.75;">'
+      +'<b>Khác với ô "Người bàn giao" bên dưới.</b> Ô bàn giao chỉ là khai báo tổ chức để '
+      +'biết hỏi ai. Uỷ quyền ở đây <b>thật sự chuyển quyền bấm duyệt</b> trong khoảng ngày '
+      +'đã chọn — người được uỷ quyền bấm duyệt thay được, và nhật ký ghi rõ ai bấm thay cho '
+      +'ai. Hết ngày là tự thôi.</div>'
     +'<label>Người bàn giao khi vắng từ 02 ngày</label>'
     +'<select id="mUBanGiao"><option value="">— chưa khai —</option>'
       + (usersList || []).filter(function(u){ return !id || u.id !== id; })
@@ -37800,8 +38797,8 @@ function formTaiKhoan(id){
            + esc(v.nguoiBanGiao) + ' (tên cũ, không khớp tài khoản nào)</option>' : '')
     +'</select>'
     +'<div class="small muted">Đây là khai báo tổ chức để biết hỏi ai khi người này '
-      +'vắng. Phần mềm <b>không</b> tự chuyển quyền sang người đó — việc nào cần '
-      +'làm thay thì dùng <b>Kiêm nhiệm</b> ở màn này.</div>'
+      +'vắng. Phần mềm <b>không</b> tự chuyển quyền sang người đó — muốn chuyển quyền '
+      +'duyệt thì dùng khối <b>Uỷ quyền</b> ở trên, hoặc <b>Kiêm nhiệm</b> ở màn này.</div>'
     +'<div class="small muted">QĐ 14 Phần A mục 9 yêu cầu bàn giao công việc khi nghỉ từ 02 ngày làm việc trở lên.</div>'
     +'<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:8px;"><b class="small">Quyền thao tác</b>'+quyenHtml+'</div>'
     +'<div id="mUCanhBao" class="small" style="margin-top:8px;"></div>'
@@ -37939,8 +38936,40 @@ function luuTaiKhoan(id){
       + 'Chưa nối thì thầy cô sẽ thấy phiếu test của mọi người, '
       + 'không lọc riêng phiếu được giao.\n\nVẫn lưu?')) return;
   }
+  /* ===== BA CÁI BẪY PHẢI CHẶN TRƯỚC KHI GHI =====
+     Thà chặn rõ còn hơn ghi xong rồi mới phát hiện không gỡ được. */
+  const ttNS = $('mUTrangThaiNS') ? $('mUTrangThaiNS').value : 'Đang làm việc';
+  const uyCho = $('mUUyQuyen') ? String($('mUUyQuyen').value || '').trim() : '';
+  const uyTu  = $('mUUyTu')  ? $('mUUyTu').value  : '';
+  const uyDen = $('mUUyDen') ? $('mUUyDen').value : '';
+
+  /* 1. Tự khoá chính mình thì không ai mở lại được — người duy nhất có quyền
+        quản lý tài khoản vừa tự đóng cửa với chính mình. */
+  if(ttNS === 'Đã nghỉ việc' && id && currentUser && id === currentUser.id){
+    showToast('Không tự đánh dấu nghỉ việc cho chính tài khoản đang dùng. '
+      + 'Nhờ người khác có quyền quản lý tài khoản làm giúp.');
+    return;
+  }
+  /* 2. Uỷ quyền cho chính mình là vô nghĩa, và làm hỏng phép thayMatDuocCho. */
+  if(uyCho && id && uyCho === id){
+    showToast('Không uỷ quyền cho chính mình — chọn người khác hoặc để trống.'); return; }
+  /* 3. Khoảng ngày ngược thì uỷ quyền không bao giờ có hiệu lực, mà màn hình
+        lại hiện như đã uỷ quyền xong. Im lặng chạy sai đúng kiểu. */
+  if(uyCho && uyTu && uyDen && uyTu > uyDen){
+    showToast('Ngày bắt đầu uỷ quyền sau ngày kết thúc — uỷ quyền sẽ không bao giờ '
+      + 'có hiệu lực. Sửa lại hai ngày.'); return; }
+  /* 4. Uỷ quyền cho người đã nghỉ việc thì việc vẫn đứng, chỉ là đứng ở chỗ khác. */
+  if(uyCho){
+    const ngNhan = (usersList || []).find(function(x){ return x.id === uyCho; });
+    if(ngNhan && !dangLamViec(ngNhan)){
+      showToast('Người được uỷ quyền đang ở trạng thái NGHỈ VIỆC nên không đăng nhập '
+        + 'được — uỷ quyền cho họ thì việc vẫn đứng. Chọn người khác.'); return; }
+  }
+
   const data={hoTen:hoTen, username:un, maViTri:maViTri,
-    gvId: gvId, nguoiBanGiao:String($('mUBanGiao').value || '').trim(), quyen:quyen};
+    gvId: gvId, nguoiBanGiao:String($('mUBanGiao').value || '').trim(), quyen:quyen,
+    trangThaiNS: ttNS,
+    uyQuyenCho: uyCho, uyQuyenTu: uyCho ? uyTu : '', uyQuyenDen: uyCho ? uyDen : ''};
   /* Chỉ ghi trường password khi người dùng THỰC SỰ gõ vào. Đưa pw rỗng
      vào data rồi update() sẽ XOÁ TRẮNG mật khẩu của người ta — biến họ
      thành tài khoản không đăng nhập được mà không ai biết tại sao. */
