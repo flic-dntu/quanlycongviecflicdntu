@@ -4,6 +4,27 @@
  File: QuanLyCongViec-FLIC-V1.0.0.html
  Phiên bản: V1.45.0   |   Ngày: 25/11/2026
 ------------------------------------------------------------------
+ V1.63.1 – 26/12/2026 – GỠ NGÕ CỤT BÁO GIÁ
+
+ CV Đỗ Thị Thu Trang báo 26/12/2026, phiếu IN-2026-0022.
+
+ V1.62.0 tạo ra một ngõ cụt: báo giá kiểu cũ (một đơn giá nhân tổng số lượng
+ của cả 2 hạng mục) bị nhận ra là sai nên phần mềm chặn nút "Chọn" và bảo
+ "nhập lại báo giá" — nhưng phiếu đã sang bước Chờ duyệt và đã có giá chốt
+ nên nhanBaoGiaDuoc() cũng đóng luôn cửa nhập. Phần mềm bảo người dùng làm
+ một việc mà chính nó đã khoá. Lối ra duy nhất là lập giấy mới, tiêu thêm
+ một số sổ GĐN và mất dấu vết.
+
+ Khoá gốc có lý do đúng — không đổi giá sau lưng người sắp ký. Nhưng khi
+ chính giá đã chốt là giá SAI thì không còn gì đáng bảo vệ. Nay hỏi thêm:
+ giá đang chốt có báo giá HỢP LỆ nào đỡ lưng không? Có thì khoá như cũ;
+ không (không báo giá nào khớp số, hoặc chỉ khớp với báo giá đã bị nhận ra
+ là sai) thì cho nhập lại và chọn lại trên chính phiếu đó, giữ nguyên số GĐN.
+
+ Đo trên phiếu IN-2026-0022: nhập lại 125.000 và 25.000 + VAT 8% → tờ GĐN in
+ ra 1.000.000 | 200.000 | 1.200.000 | 96.000 | 1.296.000, thay cho con số sai
+ 2.400.000. Chốt xong giá đúng thì phiếu khoá lại như cũ.
+
  V1.63.0 – 26/12/2026 – SỬA THEO THẨM ĐỊNH 7 NHÓM
 
  Anh Tinh duyệt 25/12/2026, sau đợt thẩm định của 7 nhóm chuyên gia.
@@ -3637,7 +3658,7 @@ let db = null, storage = null;
    2. Thêm một mục vào LICH_SU_PHIEN_BAN (ghi rõ sửa gì, vì sao)
    3. Cập nhật khối chú thích bàn giao ở đầu file
    4. Đặt tên file tải về kèm số phiên bản mới                        */
-const PHIEN_BAN = 'V1.63.0';
+const PHIEN_BAN = 'V1.63.1';
 const NGAY_PHIEN_BAN = '26/12/2026';
 
 const LICH_SU_PHIEN_BAN = [
@@ -15791,7 +15812,26 @@ const BUOC_IN_HOP_LE = {
 function nhanBaoGiaDuoc(p){
   if(!p) return false;
   if(p.trangThai === 'Đề xuất') return true;
-  return p.trangThai === 'Chờ duyệt' && !(Number(p.thanhTien) > 0);
+  if(p.trangThai !== 'Chờ duyệt') return false;
+  if(!(Number(p.thanhTien) > 0)) return true;
+  /* GIÁ ĐÃ CHỐT NHƯNG CHỐT BẰNG BÁO GIÁ SAI THÌ VẪN PHẢI NHẬP LẠI ĐƯỢC.
+     V1.62.0 tạo ra ngõ cụt: báo giá kiểu cũ bị nhận ra là sai nên chặn nút
+     Chọn và bảo "nhập lại báo giá", nhưng phiếu đã sang Chờ duyệt và đã có
+     giá chốt nên cửa này cũng đóng — phần mềm bảo người dùng làm một việc mà
+     chính nó đã khoá. CV Trang báo 26/12/2026, phiếu IN-2026-0022.
+     Khoá gốc có lý do đúng: không đổi giá sau lưng người sắp ký. Nhưng khi
+     chính giá đã chốt là giá SAI thì không còn gì đáng bảo vệ. */
+  return !giaChotCoChoDua(p);
+}
+/* Giá đang chốt trên phiếu có báo giá HỢP LỆ nào đỡ lưng không.
+   Không có (không báo giá nào khớp số, hoặc chỉ khớp với báo giá đã bị nhận
+   ra là sai) thì phiếu đang mang một con số không ai bảo chứng. */
+function giaChotCoChoDua(p){
+  const bg = (p && p.baoGia) || [];
+  const khop = bg.filter(function(b){
+    return Number(b.thanhTien) === Number(p.thanhTien); });
+  if(!khop.length) return false;
+  return khop.some(function(b){ return !baoGiaCuSaiSo(p, b); });
 }
 function dungBuocIn(p, buocDich){
   if(!p){ showToast('Không tìm thấy phiếu in'); return false; }
