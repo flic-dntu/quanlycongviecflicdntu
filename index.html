@@ -4,6 +4,28 @@
  File: QuanLyCongViec-FLIC-V1.0.0.html
  Phiên bản: V1.45.0   |   Ngày: 25/11/2026
 ------------------------------------------------------------------
+ V1.63.2 – 26/12/2026 – NÚT "MỞ LẠI PHIẾU IN"
+
+ Sáng 26/12 phiếu IN-2026-0022 mang số sai 2.400.000đ được Phó Giám đốc phê
+ duyệt lúc 10:14, trước khi Hành chính kịp nhập lại báo giá. Từ bước "Đã
+ duyệt" KHÔNG còn đường nào: không sửa báo giá được, không từ chối được,
+ không mở lại được. Một con số sai đã ký mà đóng băng luôn thì chỉ còn cách
+ lập giấy mới — tiêu số sổ GĐN và mất dấu vết.
+
+ Nguyên nhân thật sự là lỗi phát hành: hàm moLaiPhieuIn đã viết xong và nằm
+ trong V1.63.0, nhưng CÁI NÚT thì chưa gắn vì còn chờ duyệt mockup. Hàm chạy
+ đúng mà không có nút thì người dùng vẫn bế tắc.
+
+ Nay nút "↻ Mở lại để nhập báo giá khác" có mặt ở màn chi tiết phiếu, cho cả
+ ba trạng thái: Từ chối, Chờ duyệt, Đã duyệt. Phiếu đã duyệt thì nút ghi rõ
+ "(thu hồi phê duyệt)" để không ai bấm nhầm. Từ bước Đã đặt in trở đi thì
+ KHÔNG mở lại — lúc đó nhà in đã nhận việc, số tiền đã thành cam kết.
+
+ Mở lại giữ nguyên số GĐN, xoá giá cũ, giữ lịch sử, và bắt đi lại trọn đường
+ duyệt — không ai lách được chữ ký.
+
+ Bộ kiểm đo cả cái MÀN chứ không chỉ đo hàm, vì đúng chỗ này đã hỏng một lần.
+
  V1.63.1 – 26/12/2026 – GỠ NGÕ CỤT BÁO GIÁ
 
  CV Đỗ Thị Thu Trang báo 26/12/2026, phiếu IN-2026-0022.
@@ -3658,7 +3680,7 @@ let db = null, storage = null;
    2. Thêm một mục vào LICH_SU_PHIEN_BAN (ghi rõ sửa gì, vì sao)
    3. Cập nhật khối chú thích bàn giao ở đầu file
    4. Đặt tên file tải về kèm số phiên bản mới                        */
-const PHIEN_BAN = 'V1.63.1';
+const PHIEN_BAN = 'V1.63.2';
 const NGAY_PHIEN_BAN = '26/12/2026';
 
 const LICH_SU_PHIEN_BAN = [
@@ -15797,7 +15819,7 @@ const BUOC_IN_HOP_LE = {
      chọn báo giá thì bị chặn — công gọi nhà in đổ sông, và mỗi lần từ chối
      tiêu thêm một số sổ GĐN. Nay mở lại được, GIỮ NGUYÊN số sổ cũ.
      (25/12/2026) */
-  'Đề xuất':      ['Từ chối'],
+  'Đề xuất':      ['Từ chối','Chờ duyệt','Đã duyệt'],
   'Đã đặt in':    ['Đã duyệt'],
   'Đã nhận hàng': ['Đã đặt in'],
   'Hoàn tất':     ['Đã nhận hàng']
@@ -16611,6 +16633,16 @@ function moPhieuIn(id){
       + '</div>';
   }
 
+  /* NÚT MỞ LẠI — lối thoát cho phiếu mang số tiền sai.
+     Phiếu bị từ chối trước đây là ngõ cụt; phiếu đã duyệt với số sai còn kẹt
+     hơn, vì không sửa báo giá được mà cũng không từ chối được. Nút này đưa
+     phiếu về bước Đề xuất, GIỮ NGUYÊN số GĐN, và bắt đi lại trọn đường duyệt.
+     Không hiện sau khi đã đặt in — lúc đó nhà in đã nhận việc. (26/12/2026) */
+  if(hasPerm('deXuatIn') && coTheMoLai(p))
+    h += '<button class="btn btn-block" style="margin:8px 0;" '
+      + 'onclick="moLaiPhieuIn(\''+p.id+'\')">↻ Mở lại để nhập báo giá khác'
+      + (p.trangThai === 'Đã duyệt' ? ' (thu hồi phê duyệt)' : '') + '</button>';
+
   /* Nút hành động theo trạng thái */
   let nut='';
   if(p.trangThai==='Chờ duyệt' && hasPerm('duyetIn')){
@@ -17082,13 +17114,32 @@ function duyetPhieuIn(id){
    lại là tờ giấy in ra mang số tiền của một phương án không còn ai duyệt.
    Người lập phiếu mở lại được — họ là người phải đi lấy báo giá mới. Mở lại
    KHÔNG qua mặt ai: phiếu về bước Đề xuất và đi lại đúng đường duyệt cũ. */
+/* Phiếu nào còn mở lại được. KHÔNG mở sau khi đã đặt in — lúc đó nhà in đã
+   nhận việc, số tiền đã thành cam kết với bên ngoài. */
+function coTheMoLai(p){
+  if(!p) return false;
+  return ['Từ chối','Chờ duyệt','Đã duyệt'].indexOf(p.trangThai) >= 0;
+}
 function moLaiPhieuIn(id){
   if(!canQuyen('moLaiPhieuIn')) return;
   const p = phieuInList.find(function(x){ return x.id === id; });
   if(!dungBuocIn(p, 'Đề xuất')) return;
-  const lyDo = prompt('Phiếu này đã bị từ chối với lý do: "'
-    + (p.lyDoTuChoi || '(không ghi)') + '".\n\n'
-    + 'Ghi rõ đã xử lý thế nào để mở lại (bắt buộc):');
+  /* PHIẾU ĐÃ DUYỆT CŨNG PHẢI MỞ LẠI ĐƯỢC KHI SỐ TIỀN SAI.
+     26/12/2026: phiếu IN-2026-0022 mang số sai 2.400.000đ được Phó Giám đốc
+     phê duyệt lúc 10:14 trước khi Hành chính kịp sửa. Từ bước "Đã duyệt"
+     trước đây KHÔNG có đường nào: không sửa báo giá được, không từ chối
+     được, không mở lại được. Một con số sai đã ký mà đóng băng luôn thì chỉ
+     còn cách lập giấy mới — tiêu số sổ và mất dấu vết.
+     Mở lại là THU HỒI phê duyệt: phiếu về bước Đề xuất và phải đi lại trọn
+     đường duyệt, không ai lách được chữ ký. */
+  const daDuyet = p.trangThai === 'Đã duyệt';
+  const lyDo = prompt(
+    (daDuyet
+      ? 'Phiếu này ĐÃ ĐƯỢC PHÊ DUYỆT với số tiền ' + fmtTien(p.thanhTien) + 'đ.\n'
+        + 'Mở lại là THU HỒI phê duyệt đó — phiếu quay về bước Đề xuất và phải '
+        + 'trình duyệt lại từ đầu.\n\n'
+      : 'Phiếu này đã bị từ chối với lý do: "' + (p.lyDoTuChoi || '(không ghi)') + '".\n\n')
+    + 'Ghi rõ lý do mở lại (bắt buộc):');
   if(lyDo === null) return;
   if(!String(lyDo).trim()){
     showToast('Phải ghi đã xử lý thế nào — người duyệt cần biết lần này khác gì lần trước');
@@ -17103,7 +17154,9 @@ function moLaiPhieuIn(id){
     dongChot: [], phuThuChot: [], vatPctChot: null,
     tienVATChot: 0, tienChuaVATChot: 0, capDuyet: '',
     lyDoTuChoi: '', moLaiLuc: Date.now(), moLaiBoi: currentUser.hoTen,
-    lichSu: themLichSu(p, 'Mở lại phiếu sau khi bị từ chối — ' + String(lyDo).trim())
+    lichSu: themLichSu(p, (daDuyet
+      ? 'THU HỒI phê duyệt ' + fmtTien(p.thanhTien) + 'đ, mở lại phiếu — '
+      : 'Mở lại phiếu sau khi bị từ chối — ') + String(lyDo).trim())
   }).then(function(){
     closeModal();
     showToast('✅ Đã mở lại phiếu ' + (p.maPhieu || '') + ' · giữ nguyên số GĐN '
