@@ -4,6 +4,155 @@
  File: QuanLyCongViec-FLIC-V1.0.0.html
  Phiên bản: V1.45.0   |   Ngày: 25/11/2026
 ------------------------------------------------------------------
+ V1.63.0 – 26/12/2026 – SỬA THEO THẨM ĐỊNH 7 NHÓM
+
+ Anh Tinh duyệt 25/12/2026, sau đợt thẩm định của 7 nhóm chuyên gia.
+ Mười một việc. Mỗi việc đều có bộ kiểm riêng, và bộ kiểm nào cũng đã được
+ ĐO NGƯỢC trên bản trước khi vá để chắc rằng nó bắt được lỗi thật.
+
+ ── LỖI NẶNG ───────────────────────────────────────────────────
+
+ 1. TỜ GIẤY ĐỀ NGHỊ IN RA MẤT CỘT TIỀN — hồi quy do chính V1.62.0 gây ra.
+    Form báo giá mới lưu đơn giá trong baoGia[].dong[], nhưng inGiayDeNghi vẫn
+    đọc từ hangMucCT — chỗ không bao giờ có giá. Trước V1.62.0 phiếu một hạng
+    mục còn in được nhờ đường dự phòng; từ khi hangMucCT luôn tồn tại thì
+    đường đó không bao giờ chạy nữa, nên MỌI phiếu in đều trắng cột tiền.
+    Đo được: báo giá chốt 1.350.000đ, tờ giấy Giám đốc ký không có một con số.
+    Nay chonBaoGia đóng băng dòng chi tiết + phụ thu + VAT vào phiếu;
+    inGiayDeNghi in theo đó, có dòng phụ thu và dòng thuế GTGT, và lấy tổng từ
+    thanhTien ĐÃ DUYỆT thay vì tự nhân lại. Hai số lệch nhau thì in kèm dòng
+    "KHÔNG KÝ TỜ NÀY" chứ không im lặng chọn một trong hai.
+
+ 2. BẤM CHUỘT HAI LẦN SINH HAI BẢN GHI Ở 9 TRONG 12 FORM TẠO MỚI.
+    Đúng lỗi lớp SB (sĩ số 35 trong khi danh sách đúng 18). Ba form đã vá ở
+    V1.61.0; chín form còn lại nguyên lỗ: thí sinh, hoàn phí, phiếu kho, giao
+    việc, lead, chờ xếp lớp, kỳ thi, phản ánh, nhà in. Nay cả 12 đều có chốt.
+    LƯU Ý: chốt chỉ chống được một người một máy. Hai người hai máy cùng bấm
+    thì vẫn lọt — muốn chặn phải dùng giao dịch Firestore, là việc lớn hơn.
+
+ 3. NGƯỜI ĐÃ NGHỈ VIỆC VẪN VÀO LẠI ĐƯỢC. Màn đăng nhập chặn đúng từ V1.38.0,
+    nhưng TẢI LẠI TRANG thì phần mềm khôi phục phiên cũ từ bộ nhớ trình duyệt
+    mà không hỏi lại trạng thái nhân sự, và khoá đó không có hạn.
+    Kèm theo: phiên đang mở nay nhận quyền mới ngay khi Quản trị gỡ quyền,
+    không đợi tới lần đăng nhập sau; ai vừa bị cho nghỉ thì bị đẩy ra.
+
+ 4. GHI KHOẢN ÂM VÀO KỲ ĐÃ KHOÁ SỔ. 6/7 hàm ghi sổ thu có phép chặn kỳ đã ký
+    biên bản, riêng danhDauDaChi không — và nó là hàm DUY NHẤT ghi số âm.
+    Biên bản tháng 12 ký ngày 20/12 vẫn bị ghi thêm −3.000.000đ, doanh thu
+    tháng từ 3.000.000 về 0 sau khi hai bên đã ký.
+
+ 5. NHẬP EXCEL BIẾN TIỀN THÀNH 0đ. Ô ghi "1.650.000" qua Number() ra NaN, ||0
+    thành 0, rồi phần mềm đánh dấu "Đã đóng", nợ 0đ, KHÔNG hiện cả ở ô "Cần
+    soát lại". Đo được: lớp 12 em mất 19.800.000đ công nợ, không dấu vết.
+    Hàm soTienDoc() sẵn có cũng không cứu được — nó đọc "12.000" ra 12.
+    Nay có tienExcelDoc() đọc đúng kiểu số Việt Nam, và ô nào mơ hồ ("1.5",
+    "12.34") thì CHẶN DÒNG ở bước xem trước kèm cả hai cách hiểu, chứ không
+    đoán — đoán sai là lệch 1.000 lần.
+
+ 6. XOÁ ĐƯỢC THỨ ĐANG CÓ RÀNG BUỘC. xoaHangKho chỉ hỏi phiếu nhập xuất, nên
+    xoá lọt đầu sách mà một lớp đang dùng — tiền sách 12 em từ 2.640.000đ về
+    0, không cảnh báo. xoaNhaIn không hỏi gì cả, xoá được nhà in đang nợ 5
+    triệu. Nay cả hai đều chặn và nói rõ lớp nào, bao nhiêu em, còn nợ bao
+    nhiêu, kèm lối ra đúng là đánh dấu ngừng dùng.
+
+ ── THEO QUYẾT ĐỊNH NGHIỆP VỤ CỦA ANH TINH ─────────────────────
+
+ 7. PHẦN MỀM TỰ GOM TÊN GIÁO VIÊN. "Ms Quỳnh" / "Ms. Quỳnh" / "MS QUỲNH" /
+    "Ms  Quỳnh" từng ra BỐN dòng trong bảng thù lao, mỗi dòng một phần số
+    buổi, không dòng nào đúng. Nay gom theo khoá đã chuẩn hoá, tên hiển thị
+    lấy theo danh mục giáo viên.
+    Kèm theo: màn Giáo viên nay đếm buổi THỰC DẠY (theo gvDay) thay vì đếm
+    buổi của những lớp người đó đang phụ trách — trước đây hai màn ra hai con
+    số khác nhau cho cùng một người, và thầy dạy 2 buổi rồi lớp đổi chủ nhiệm
+    thì về 0 buổi còn người mới ăn cả 3.
+
+ 8. TRÙNG LỊCH PHẢI CẢNH BÁO KỂ CẢ LỚP SẮP KHAI GIẢNG. Đúng lúc cần cảnh báo
+    nhất là lúc đang xếp lịch cho lớp mới, mà phần mềm lại im. Kèm theo: một
+    lớp gán mã giáo viên, một lớp gõ tay cùng tên người đó — nay cũng bắt
+    được, trước đây lọt vì chỉ so mã-với-mã hoặc tên-với-tên.
+
+ 9. SỬA ĐIỂM DANH KHÔNG GHI ĐÈ NGƯỜI DẠY BUỔI CŨ. Trước đây mỗi lần lưu đều
+    gán lại gvDay theo giáo viên phụ trách HIỆN TẠI: học vụ vào sửa một ô
+    điểm danh của buổi cũ là cả hai buổi của thầy An chuyển sang cô Bình trong
+    bảng thù lao. Nay buổi đã có người dạy thì giữ nguyên, người lập buổi
+    cũng giữ nguyên, và ghi riêng người sửa cuối để còn truy được.
+
+ ── CÁC VIỆC CÒN LẠI ───────────────────────────────────────────
+
+ 10. Ô TICK "CẶP TRỰC THEO BỘ PHẬN" KHÔNG TICK ĐƯỢC. onchange gọi render(),
+     mà render() dựng lại cả khối từ giá trị đã lưu nên xoá sạch dấu tick
+     trong cùng một nhịp; bấm "Lưu tham số" sau đó vẫn báo "✅ Đã lưu tham số ·
+     12 mục thay đổi" trong khi ghi lại y nguyên giá trị cũ. Lỗi có từ
+     V1.59.0, bản V1.61.0 cũng bị.
+
+ 11. PHIẾU IN BỊ TỪ CHỐI LÀ NGÕ CỤT. Hành chính nhập được báo giá lần hai
+     nhưng tới bước chọn báo giá thì bị chặn — công gọi nhà in đổ sông, và mỗi
+     lần từ chối tiêu thêm một số sổ GĐN. Nay mở lại được, GIỮ NGUYÊN số GĐN
+     cũ, xoá sạch giá của phương án đã bị bác, giữ nguyên lịch sử để còn truy
+     được vì sao bị từ chối. Người LẬP phiếu mở lại được, không phải người ký;
+     phiếu về bước Đề xuất và đi lại đúng đường duyệt cũ, không qua mặt ai.
+
+ 12. Công nợ nhà in nay bám theo MÃ, không theo tên. Trước đây sửa một dấu
+     chính tả là khoản nợ 5.000.000đ mồ côi dưới tên cũ, màn Công nợ bày hai
+     dòng cho cùng một nhà in.
+
+ ── SỬA CHÍNH BỘ KIỂM THỬ ──────────────────────────────────────
+
+ Nhóm thẩm định soi bộ kiểm tìm ra ba lỗ, đã vá hai:
+ · Ba bộ kiểm in dấu ✗ rồi thoát 0 vì thiếu một dòng lệnh — cổng kiểm chỉ xét
+   mã thoát nên nuốt trọn 20 phát hiện. Cổng nay đếm cả dấu ✗.
+ · maCode chỉ bỏ chú thích HTML, nên phép soi tĩnh đo cả LỜI VĂN: một bản vá
+   có dòng chú thích giải thích "trường X không tồn tại" làm phép soi báo
+   hỏng. Nay bỏ cả chú thích JS.
+ · CÒN LẠI, CHƯA VÁ: độ phủ chỉ 56% — 591/1.347 hàm chưa từng được phép thử
+   nào chạy qua, nên cổng kiểm từng báo xanh trên bản bị chèn return; vào đầu
+   124 hàm ghi dữ liệu. Và phantich.js vẫn dùng phép bỏ chú thích hỏng.
+
+ ── CHỜ ANH TINH QUYẾT ─────────────────────────────────────────
+
+ · Firestore Rules: anh chọn GIỮ NGUYÊN, đợt sau quay lại. Nghĩa là mọi chốt
+   quyền trong phần mềm hiện chỉ là khuyên nhủ — ai biết mở Console trình
+   duyệt vẫn mở được cả 62 quyền.
+ · Tốc độ ở quy mô lớn: anh chọn CHƯA CẦN LÀM GÌ.
+ · Ba việc còn mở trong nhóm nhân sự – lịch ca, đánh dấu ⏸ trong bộ kiểm: ô
+   chọn người đứng lớp trên form điểm danh, cờ laHocBu chưa có chỗ ghi, và
+   phép dò ca trực đè lên giờ đứng lớp.
+
+ V1.62.0 – 25/12/2026 – BÁO GIÁ IN THEO TỪNG DÒNG
+
+ Góp ý của CV Hành chính – Kế toán Đỗ Thị Thu Trang, 25/12/2026.
+
+ LỖI GỐC, nói gọn: giấy đề nghị BIẾT nó có hai loại sách giá khác nhau —
+ hangMucCT lưu sẵn tên, đơn vị, số lượng, đơn giá cho từng dòng, và dự toán
+ cộng đúng từng dòng một. Nhưng bước sau đó, màn nhập báo giá, lại hỏi đúng
+ MỘT đơn giá rồi nhân với p.soLuong, mà p.soLuong là TỔNG số lượng mọi dòng
+ cộng lại. Cấu trúc đã có sẵn ở màn trước bị vứt đi ở màn sau.
+
+   thật:      125.000×8 + 25.000×8            = 1.200.000đ
+   phần mềm:  (125.000+25.000) × (8+8)        = 2.400.000đ
+
+ (a+b)(m+n) chỉ bằng am+bn khi một trong hai bằng không. Nó ra đúng GẤP ĐÔI
+ là vì m=n=8 — một sự trùng hợp. Nếu Student book 10 quyển và Vocabulary 6
+ quyển thì thật là 1.400.000đ, phần mềm vẫn ra 2.400.000đ: sai 71%, một con
+ số lẻ không ai nhìn ra là sai. Lần này phát hiện được là nhờ may.
+
+ BA CHỖ CON SỐ SAI CHẢY VÀO: thanhTien quyết định ai phải ký duyệt (trên hạn
+ mức là Giám đốc), nuôi công nợ nhà in, và vào mục chi in ấn của báo cáo
+ tháng.
+
+ VÌ SAO KHÔNG LÀM "CHỌN NHIỀU BÁO GIÁ CÙNG LÚC" như góp ý nêu: một báo giá là
+ lời chào giá của MỘT nhà in cho CẢ công việc, và lấy nhiều báo giá là để so
+ sánh rồi chọn cái rẻ nhất. Cộng hai báo giá lại tạo ra một con số không nhà
+ in nào từng đồng ý, rồi đem đi xin chữ ký. Phiếu cũng chỉ có một ô nhaInChon
+ và công nợ cộng theo tên nhà in đó, nên lỡ tay chọn hai báo giá của cùng một
+ nhà in là nợ nhân đôi. Sửa đúng gốc thì một báo giá chứa đủ mọi loại và nhu
+ cầu đó biến mất. Việc thật cần hai nhà in thì tách thành hai giấy đề nghị.
+
+ BÁO GIÁ CŨ KHÔNG TỰ QUY ĐỔI. Biết tổng 2.400.000đ không suy ra được nhà in
+ chia bao nhiêu cho Student book và bao nhiêu cho Vocabulary. Đoán số tiền là
+ việc phần mềm không được làm: dán nhãn, chặn chọn, bắt nhập lại.
+
+------------------------------------------------------------------
  V1.61.0 – 18/12/2026 – ĐỢT A: CHẶN GỐC, KHÔNG VÁ TỪNG CHỖ
 
  V1.60.0 vá đúng một nút. Rà soát mười lĩnh vực ngay sau đó cho thấy
@@ -3488,10 +3637,18 @@ let db = null, storage = null;
    2. Thêm một mục vào LICH_SU_PHIEN_BAN (ghi rõ sửa gì, vì sao)
    3. Cập nhật khối chú thích bàn giao ở đầu file
    4. Đặt tên file tải về kèm số phiên bản mới                        */
-const PHIEN_BAN = 'V1.61.0';
-const NGAY_PHIEN_BAN = '25/11/2026';
+const PHIEN_BAN = 'V1.63.0';
+const NGAY_PHIEN_BAN = '26/12/2026';
 
 const LICH_SU_PHIEN_BAN = [
+  {v:'V1.62.0', ngay:'25/12/2026', muc:[
+    {loai:'Sửa lỗi', nd:'BÁO GIÁ IN TÍNH SAI TIỀN KHI PHIẾU CÓ NHIỀU HẠNG MỤC. Giấy đề nghị lưu từng hạng mục riêng — tên, đơn vị, số lượng, đơn giá dự toán — nhưng màn nhập báo giá vứt bỏ cấu trúc đó, chỉ hỏi MỘT đơn giá rồi nhân với TỔNG số lượng của mọi hạng mục cộng lại. GĐN 266 "In sách lớp MA": Student book 8 quyển 125.000đ và Vocabulary book 8 quyển 25.000đ, thực tế 1.200.000đ. Người nhập buộc phải cộng tay hai đơn giá thành 150.000đ, phần mềm nhân với 16 quyển ra 2.400.000đ — SAI GẤP ĐÔI. Nó gấp đôi chỉ vì hai loại tình cờ cùng 8 quyển; số lượng lệch nhau thì sai một con số lẻ không ai nhìn ra. Nay nhập đơn giá cho TỪNG hạng mục, dòng lấy thẳng từ giấy đề nghị, không gõ lại tên và không sửa được số lượng.'},
+    {loai:'Mới', nd:'KHOẢN NHÀ IN TÍNH THÊM nhập riêng — phí ra file, phí giao, bo góc. Khối tổng tách rõ phần theo giấy đề nghị và phần tính thêm, để lúc ký duyệt nhìn ra ngay nhà in có đội thêm gì ngoài yêu cầu không.'},
+    {loai:'Mới', nd:'Ô % VAT. Trước đây chữ "VAT" xuất hiện đúng MỘT lần trong toàn bộ phần mềm, làm chữ gợi ý trong ô ghi chú — nghĩa là con số thành tiền đi vào duyệt, vào công nợ nhà in và vào báo cáo chi in ấn có thể đã gồm VAT hoặc chưa, và không cách nào biết. Nay đơn giá nhập là giá CHƯA VAT, ô % VAT để trống được (nhà in không xuất hoá đơn), phần mềm hiện cả số trước và sau VAT, và lấy số SAU VAT làm căn cứ duyệt và ghi nợ.'},
+    {loai:'Sửa lỗi', nd:'BÁO GIÁ NHẬP TRƯỚC BẢN NÀY trên phiếu nhiều hạng mục bị dán nhãn cảnh báo và CHẶN KHÔNG CHO CHỌN, buộc nhập lại. Phần mềm không tự quy đổi số cũ sang từng dòng: quy đổi là phải đoán nhà in định chia giá thế nào cho từng loại, mà đoán số tiền thì thà chặn còn hơn.'},
+
+    {loai:'Sửa lỗi', nd:'LỚP MỚI MỞ KHÔNG XUẤT ĐƯỢC DANH SÁCH ĐIỂM DANH, Học vụ phải gõ tay. Nút Xuất Excel và nút In chỉ vẽ khi lớp ĐÃ điểm danh được một buổi, và hai hàm xuất còn tự chặn thêm lần nữa — hai lớp chặn chồng nhau. Đúng chỗ bất hợp lý: lúc cần bảng giấy nhất là BUỔI ĐẦU TIÊN, khi trong máy chưa có gì để điểm danh. Nay hai nút hiện luôn, và bảng của lớp chưa điểm danh in ra theo LỊCH DỰ KIẾN mà phần mềm đã tự tính sẵn từ ngày khai giảng, thứ học và số buổi — chính phép tính đang điền ô Ngày kết thúc. Buổi nào lớp đã khai nghỉ thì cột đó đánh dấu "(nghỉ)", để không ai cầm tờ giấy đi tìm một buổi học không tồn tại; lớp vắt qua Tết có vài cột như vậy. Lớp chưa khai đủ lịch VẪN xuất được, cột đánh số Buổi 1…N kèm dòng nói rõ còn thiếu khai cái gì — chặn ở đây là trả người dùng về đúng chỗ bất tiện đang muốn bỏ. Chỉ chặn hai trường hợp: lớp chưa có học viên nào, và lớp chưa khai số buổi kế hoạch (không có số đó thì không biết kẻ bao nhiêu cột, mà đoán số cột là đoán bừa).'}
+  ]},
   {v:'V1.61.0', ngay:'18/12/2026', muc:[
     {loai:'Sửa lỗi', nd:'CHẶN BẤM HAI LẦN Ở MỌI CỬA GHI CHÍNH, KHÔNG CHỈ Ở NÚT CHUYỂN LỚP. Sự cố lớp SB sáng 18/12 được vá ở V1.60.0, nhưng rà soát sau đó cho thấy cùng một cấu trúc lỗi lặp ở nhiều nơi: toàn phần mềm có 89 lệnh ghi mà chỉ 6 chỗ khoá nút. Đo thật trên trình duyệt với mạng chậm và hai cú bấm cách nhau 0,15 giây: bảy form khác đều sinh bản ghi đôi — Học viên, Lớp, Giáo viên, Chi phí quảng cáo, Giấy đề nghị in, Lệ phí cấp độ, Nạp lệ phí mặc định. Nặng nhất là ĐIỂM DANH: lưu hai lần sinh hai buổi học cùng lớp cùng ngày, bảng buổi dạy đếm hai, thanh toán giảng dạy trả tiền hai buổi. Nay có một cửa chặn chung batDauGhi/xongGhi: lệnh ghi nào đang chạy thì lần bấm sau bị từ chối kèm lời nhắc, và khoá tự mở sau 15 giây để một lệnh treo không làm chết nút.'},
     {loai:'Sửa lỗi', nd:'ĐIỂM DANH KHÔNG CÒN TIN VÀO DANH SÁCH CHƯA KỊP CẬP NHẬT. Chốt chặn trùng buổi học đọc buoiHocList — mảng do Firestore đẩy về chậm hơn lệnh ghi — nên lần bấm thứ hai thấy chưa có buổi nào. Nay phần mềm nhớ ngay buổi vừa ghi trong phiên làm việc, không chờ Firestore, đúng cách đã dùng cho nút chuyển lớp.'},
@@ -4731,6 +4888,30 @@ const TRANG_THAI_GOI = ['Chờ duyệt', 'Hiệu lực', 'Đã huỷ'];
    — tức là để chặn một người, phải phá dấu vết của chính người đó.
    Nay tách hai việc: chặn đăng nhập là trạng thái, giữ lịch sử là mặc định. */
 const TRANG_THAI_NHAN_SU = ['Đang làm việc', 'Đã nghỉ việc'];
+/* Đồng bộ quyền của người đang đăng nhập theo bản mới nhất trên máy chủ.
+   Giữ nguyên tham chiếu currentUser để không chỗ nào đang cầm bản cũ. */
+function dongBoQuyenPhien(){
+  if(!currentUser || !currentUser.id) return;
+  const moi = (usersList || []).find(function(u){ return u.id === currentUser.id; });
+  if(!moi) return;                       /* tài khoản bị xoá — để luồng khác xử lý */
+  if(!dangLamViec(moi)){
+    localStorage.removeItem('fcv_currentUser');
+    alert('Tài khoản của bạn vừa được đánh dấu NGHỈ VIỆC. Phần mềm sẽ đóng phiên '
+      + 'làm việc này. Nếu đây là nhầm lẫn, nhờ Quản trị mở lại ở màn Tài khoản.');
+    location.reload();
+    return;
+  }
+  const truoc = JSON.stringify(currentUser.quyen || {});
+  const sau   = JSON.stringify(moi.quyen || {});
+  currentUser.quyen     = moi.quyen || {};
+  currentUser.maViTri   = moi.maViTri || currentUser.maViTri;
+  currentUser.hoTen     = moi.hoTen   || currentUser.hoTen;
+  currentUser.trangThaiNS = moi.trangThaiNS || currentUser.trangThaiNS;
+  if(truoc !== sau){
+    showToast('Quyền của bạn vừa được cập nhật — màn hình đã tải lại theo quyền mới');
+    if(typeof render === 'function') render();
+  }
+}
 function dangLamViec(u){
   /* Tài khoản cũ chưa có trường này thì coi là đang làm — không khoá cửa
      hàng loạt chỉ vì dữ liệu cũ thiếu một trường. */
@@ -5085,6 +5266,10 @@ const QUYEN_GHI = {
   luuBaoGiaNhaIn:'baoGiaIn', chonBaoGia:'baoGiaIn',
   luuNhaIn:'baoGiaIn', xoaNhaIn:'baoGiaIn',
   duyetPhieuIn:'duyetIn', tuChoiPhieuIn:'duyetIn',
+  /* Mở lại phiếu bị từ chối: quyền của NGƯỜI LẬP phiếu, vì họ là người phải
+     đi lấy báo giá mới. Không phải quyền duyệt — mở lại không qua mặt ai,
+     phiếu về bước Đề xuất và đi lại đúng đường duyệt cũ. (25/12/2026) */
+  moLaiPhieuIn:'deXuatIn',
   /* Hạ học phí dưới khung là nhượng bộ về tiền, cùng bản chất miễn giảm */
   duyetBaoGia:'duyetMienGiam', tuChoiBaoGia:'duyetMienGiam',
   gopLead:'quanLyLead',
@@ -5552,7 +5737,16 @@ function kiemTraKetNoi(){
       try{
         const u = JSON.parse(saved);
         const found = snap.docs.find(function(d){ return d.id===u.id; });
-        if(found){ currentUser = Object.assign({id:found.id}, found.data()); startApp(); return; }
+        /* KHÔI PHỤC PHIÊN CŨ CŨNG PHẢI HỎI LẠI TRẠNG THÁI NHÂN SỰ.
+           Màn đăng nhập chặn đúng người đã nghỉ việc, nhưng đường này thì
+           không: chỉ cần TẢI LẠI TRANG là vào lại được với đủ quyền, vì khoá
+           lưu trong trình duyệt không có hạn. Nghỉ việc xong vẫn mở được phần
+           mềm cả tháng sau. (25/12/2026) */
+        if(found && !dangLamViec(found.data() || {})){
+          localStorage.removeItem('fcv_currentUser');
+          currentUser = null;
+        } else if(found){
+          currentUser = Object.assign({id:found.id}, found.data()); startApp(); return; }
       }catch(e){}
     }
     $('loginScreen').style.display = 'flex';
@@ -5896,7 +6090,17 @@ const QUYEN_TAB = {tongQuan:null, hocVu:'xemHocVu', tuyenSinh:'xemTuyenSinh',
    Luật: XUẤT DỮ LIỆU RA NGOÀI đòi đúng quyền XEM của màn hình chứa nó. Cùng
    nguyên tắc với QUYEN_GHI: nút chỉ là trang trí, hàm phải tự hỏi quyền.
    Thêm hàm xuất mới thì phải khai ở đây — phép soi [31] chặn nếu bỏ sót. */
+/* IN RA GIẤY CŨNG LÀ XUẤT DỮ LIỆU. Trước đây QUYEN_XUAT chỉ gác 16 hàm Excel;
+   năm hàm in* không có một dòng gác nào, nên một tài khoản KHÔNG có quyền
+   xemHocVu bị chặn ở nút Xuất Excel lại in ra được đầy đủ họ tên học viên —
+   và logAct vẫn ghi là đã in. Giấy mang ra khỏi phòng còn dễ hơn file.
+   (Thẩm định 25/12/2026) */
 const QUYEN_XUAT = {
+  inBangDiemDanh:        'xemHocVu',
+  inLichLop:             'xemHocVu',
+  inGiayDeNghi:          'deXuatIn',
+  inPhieuTest:           'xemTuyenSinh',
+  inBaoCaoTongHop:       'xemBaoCao',
   xuatExcelLichThiLop:   'xemHocVu',
   xuatExcelDiemDanh:     'xemHocVu',
   xuatExcelBuoiDay:      'xemHocVu',
@@ -5954,7 +6158,13 @@ function listenAll(){
       showToast('⚠️ Không đọc được ' + col + ': ' + (e.code || e.message));
     });
   };
-  bind('fcv_users',     function(v){ usersList=v; });
+  /* PHIÊN ĐANG MỞ PHẢI BIẾT MÌNH VỪA BỊ GỠ QUYỀN HOẶC BỊ CHO NGHỈ.
+     usersList cập nhật thật qua onSnapshot, nhưng currentUser là một bản chụp
+     đông cứng từ lúc đăng nhập — gỡ quyền suaLop xong người đó vẫn đóng được
+     lớp cho tới khi họ tự đăng xuất. Nay mỗi lần danh sách tài khoản đổi thì
+     đồng bộ lại quyền của chính người đang ngồi; ai vừa bị cho nghỉ thì đẩy
+     ra ngay chứ không đợi lần đăng nhập sau. (25/12/2026) */
+  bind('fcv_users',     function(v){ usersList=v; dongBoQuyenPhien(); });
   bind('fcv_lop',       function(v){ lopList=v; });
   bind('fcv_hocvien',   function(v){ hocVienList=v; });
   bind('fcv_ghidanh',   function(v){ ghiDanhList=v; });
@@ -9243,10 +9453,10 @@ function moLopChiTiet(lopId){
       + '</div>';
   }).join('');
   if(hasPerm('suaHocVien')) h += '<button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="closeModal();formGhiDanh(\''+lopId+'\')">+ Ghi danh học viên vào lớp</button>';
-  if(soBuoiDaHoc(lopId))
-    h += '<div class="row" style="margin-top:8px;gap:8px;">'
-      + '<button class="btn btn-block" onclick="closeModal();xuatExcelDiemDanh(\''+lopId+'\')">Xuất bảng điểm danh</button>'
-      + '<button class="btn btn-block" onclick="closeModal();inBangDiemDanh(\''+lopId+'\')">In bảng điểm danh</button></div>';
+  /* Bỏ điều kiện soBuoiDaHoc — xem ghi chú ở buoiChoBangDiemDanh(). */
+  h += '<div class="row" style="margin-top:8px;gap:8px;">'
+    + '<button class="btn btn-block" onclick="closeModal();xuatExcelDiemDanh(\''+lopId+'\')">Xuất bảng điểm danh</button>'
+    + '<button class="btn btn-block" onclick="closeModal();inBangDiemDanh(\''+lopId+'\')">In bảng điểm danh</button></div>';
   h += '<button class="btn btn-block" style="margin-top:8px;" onclick="closeModal()">Đóng</button>';
   openModal(h);
 }
@@ -13337,6 +13547,10 @@ function luuChoXep(){
       return x.hocVienId === hvId
         && (lopId ? x.lopChoId === lopId : stripDia(x.lopCho || '') === stripDia(lop)); })){
     showToast(hv.hoTen + ' đã ở trong danh sách chờ lớp ' + lop); return; }
+  /* CHỐT CHỐNG BẤM TRÙNG — khuôn V1.61.0, xem luuHocVien. Hàm này chỉ có
+     đường TẠO MỚI nên khoá thẳng. (25/12/2026) */
+  const kGhi = 'luuChoXep|' + hvId;
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_choxeplop').add({
     hocVienId: hvId,
     /* Tên và SĐT chép theo hồ sơ để màn danh sách khỏi tra ngược, KHÔNG gõ tay */
@@ -13347,7 +13561,7 @@ function luuChoXep(){
   }).then(function(){
     closeModal(); showToast('✅ Đã thêm ' + hv.hoTen + ' vào chờ lớp ' + lop);
     logAct('Thêm chờ xếp lớp ' + hv.hoTen + ' — lớp ' + lop);
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 /* Bản ghi chờ của một học viên, dùng cho khối Đang chờ trong hồ sơ */
 function choXepCua(hocVienId){
@@ -13381,7 +13595,13 @@ function viewChonLopDiemDanh(){
   if(ddLopId) return viewDiemDanh();
   /* Lớp đã kết thúc vẫn cần xuất bảng điểm danh để thanh toán hợp đồng */
   const tatCa = lopList.filter(function(l){
-      return l.trangThai==='Đang học' || (ddXemKetThuc && l.trangThai==='Đã kết thúc'); })
+      /* LỚP SẮP KHAI GIẢNG PHẢI VÀO ĐƯỢC. Buổi đầu tiên của một lớp diễn ra
+         khi lớp còn mang trạng thái "Sắp khai giảng" — chính lúc đó giáo viên
+         cần điểm danh, mà màn chọn lớp lại không bày nó ra, phải vòng qua
+         Danh mục lớp → Chi tiết. Đúng cái lớp mà V1.62.0 sinh ra để phục vụ.
+         (Thẩm định 25/12/2026) */
+      return l.trangThai==='Đang học' || l.trangThai==='Sắp khai giảng'
+        || (ddXemKetThuc && l.trangThai==='Đã kết thúc'); })
     .sort(function(a,b){ return (a.maLop||'').localeCompare(b.maLop||'','vi'); });
   /* Trung tâm có thể có hàng trăm lớp — bắt cuộn hết là không dùng được */
   const timDD = stripDia(ddTim||'').trim();
@@ -13414,8 +13634,12 @@ function viewChonLopDiemDanh(){
       + (hasPerm('diemDanh')
           ? '<button class="btn btn-primary btn-sm" onclick="moDiemDanh(\''+l.id+'\')">'+(buoiHomNay?'Sửa':'Điểm danh')+'</button>'
           : '')
-      + (dh ? '<button class="btn btn-sm" onclick="xuatExcelDiemDanh(\''+l.id+'\')">Xuất Excel</button>'
-            + '<button class="btn btn-sm" onclick="inBangDiemDanh(\''+l.id+'\')">In</button>' : '')
+      /* Hai nút này trước đây chỉ hiện khi lớp ĐÃ điểm danh được một buổi, nên
+         lớp mới mở không có đường nào lấy danh sách ra — Học vụ gõ tay. Nay
+         hiện luôn: bảng của lớp chưa điểm danh in theo lịch dự kiến.
+         (25/12/2026) */
+      + '<button class="btn btn-sm" onclick="xuatExcelDiemDanh(\''+l.id+'\')">Xuất Excel</button>'
+      + '<button class="btn btn-sm" onclick="inBangDiemDanh(\''+l.id+'\')">In</button>'
       + '</div></div></div>';
   }).join('');
   h += '</div>';
@@ -13495,10 +13719,75 @@ function kyHieuDiemDanh(ma){
 }
 
 /* Gom dữ liệu điểm danh của một lớp thành ma trận */
+/* ============ BẢNG ĐIỂM DANH CHO LỚP CHƯA ĐIỂM DANH (V1.62.0) ============
+   Góp ý của Ban Giám đốc 25/12/2026: lớp vừa mở thì Học vụ phải gõ tay danh
+   sách điểm danh, vì cả nút Xuất Excel lẫn nút In đều chỉ hiện khi lớp ĐÃ
+   điểm danh được một buổi — và hai hàm xuất cũng tự chặn thêm lần nữa.
+
+   Đúng chỗ bất hợp lý: lúc cần bảng giấy nhất là BUỔI ĐẦU TIÊN, khi trong máy
+   chưa có gì để điểm danh.
+
+   Phần mềm thừa sức làm. lichBuoiCuaLop() đã tự tính toàn bộ lịch buổi dự
+   kiến từ ngày khai giảng + thứ học + số buổi — chính phép tính đang điền ô
+   "Ngày kết thúc". Nên bảng in ra không để cột trống mà điền sẵn ngày.
+
+   Ba mức, theo đúng những gì khai được:
+     1. Đã điểm danh     → cột là ngày THẬT, có sẵn ký hiệu
+     2. Chưa, lịch đủ    → cột là ngày DỰ KIẾN, ô trống để tick tay
+     3. Chưa, lịch thiếu → cột đánh số "Buổi 1…N", nói rõ thiếu khai cái gì
+   Mức 3 vẫn xuất chứ không chặn, vì chặn là trả người dùng về đúng chỗ bất
+   tiện đang muốn bỏ. Chỉ chặn khi thiếu SỐ BUỔI KẾ HOẠCH — không có số đó
+   thì không biết kẻ bao nhiêu cột, mà đoán số cột là đoán bừa. */
+function buoiChoBangDiemDanh(lop){
+  const that = buoiCuaLop(lop.id);
+  const soKH = Number(lop.soBuoiKH) || 0;
+
+  /* BẢNG GIẤY PHẢI ĐỦ CẢ KHOÁ, KHÔNG CO LẠI THEO SỐ BUỔI ĐÃ DẠY.
+     Bản đầu: có buổi thật thì chỉ lấy buổi thật. Nghĩa là lớp 16 buổi vừa dạy
+     xong buổi 1 in ra một bảng ĐÚNG MỘT CỘT — tính năng chỉ cứu được buổi đầu
+     tiên, từ buổi hai trở đi Học vụ lại gõ tay như cũ.
+     Nay ghép: buổi đã dạy giữ nguyên ký hiệu, buổi còn lại của khoá nối thêm
+     theo lịch dự kiến để trống cho giáo viên tick tay. Một tờ giấy đi hết
+     khoá, đúng như bảng giấy ngoài đời. (Thẩm định 25/12/2026) */
+  const lich = lichBuoiCuaLop(lop);
+  if(that.length && lich.buoi.length){
+    const daCo = {};
+    that.forEach(function(b){ if(b.ngay) daCo[b.ngay] = 1; });
+    const them = lich.buoi.filter(function(b){ return b.ngay && !daCo[b.ngay]; })
+      .map(function(b){
+        return {ngay: b.ngay, diemDanh: {}, nghi: !!b.nghi, lyDo: b.lyDo || ''}; });
+    if(!them.length)
+      return {buoi: that, duKien: false, thieu: [], soCot: that.length};
+    const gop = that.concat(them).sort(function(a, b){
+      return String(a.ngay || '').localeCompare(String(b.ngay || '')); });
+    return {buoi: gop, duKien: false, conDuKien: them.length,
+            thieu: [], soCot: gop.length};
+  }
+  if(that.length) return {buoi: that, duKien: false, thieu: [], soCot: that.length};
+
+  if(lich.buoi.length)
+    /* Mang theo cờ NGHỈ. Lịch dự kiến biết buổi nào lớp đã khai nghỉ (Tết,
+       lễ, giáo viên bận) — bỏ qua nó là in ra một cột ngày không ai dạy, rồi
+       giáo viên cầm tờ giấy đi tìm buổi học không tồn tại. Lớp vắt qua Tết
+       có vài cột như vậy. diemDanh để rỗng vì buổi dự kiến chưa có dữ liệu. */
+    return {buoi: lich.buoi.map(function(b){
+              return {ngay: b.ngay, diemDanh: {}, nghi: !!b.nghi, lyDo: b.lyDo || ''}; }),
+            duKien: true, thieu: [], soCot: lich.buoi.length};
+
+  /* Không tính được ngày — nêu đích danh cái còn thiếu, đừng bắt người dùng đoán */
+  const thieu = [];
+  if(!lop.ngayKG) thieu.push('ngày khai giảng');
+  if(!lopDaTichThu(lop)) thieu.push('thứ học trong tuần');
+  const soBuoi = Number(lop.soBuoiKH) || 0;
+  if(soBuoi <= 0) thieu.push('số buổi kế hoạch');
+  return {buoi: [], duKien: true, thieu: thieu, soCot: soBuoi};
+}
+
 function maTranDiemDanh(lopId){
   const lop = lopList.find(function(x){ return x.id === lopId; });
   if(!lop) return null;
-  const buoi = buoiCuaLop(lopId);
+  const ng = buoiChoBangDiemDanh(lop);
+  const buoi = ng.buoi;
   /* Học viên gồm cả em đã nghỉ, để bảng khớp với danh sách giảng viên điểm danh */
   const gds = ghiDanhList.filter(function(g){ return g.lopId === lopId; });
   const hv = gds.map(function(g){
@@ -13525,7 +13814,29 @@ function maTranDiemDanh(lopId){
             tyLe: cc.tong ? cc.tyLe : null,
             ghiChu: ghiChuHocPhiDD(x.gd)};
   });
-  return {lop: lop, buoi: buoi, dong: dong};
+  return {lop: lop, buoi: buoi, dong: dong,
+          duKien: ng.duKien, conDuKien: ng.conDuKien || 0,
+          thieu: ng.thieu, soCot: ng.soCot};
+}
+
+/* Dòng nhắc đặt ngay dưới tiêu đề bảng. Chuỗi rỗng khi bảng là số liệu thật —
+   không dán một dòng chữ lên tờ giấy đã đúng. */
+function nhanBangDiemDanh(mt){
+  /* Bảng ghép: phần lớn là số thật, phần đuôi là dự kiến — phải nói rõ chỗ nào
+     là chỗ nào, nếu không người cầm tờ giấy tưởng cả bảng là ngày chắc chắn. */
+  if(mt && !mt.duKien && mt.conDuKien)
+    return 'Đã điểm danh ' + (mt.buoi.length - mt.conDuKien) + ' buổi. '
+      + mt.conDuKien + ' cột còn lại là LỊCH DỰ KIẾN của những buổi chưa dạy — '
+      + 'nghỉ bù sẽ làm ngày thực tế lệch đi.';
+  if(!mt || !mt.duKien) return '';
+  if(mt.thieu.length)
+    return 'Lớp chưa điểm danh buổi nào, và chưa khai ' + mt.thieu.join(', ')
+      + ' nên phần mềm chưa tính được ngày từng buổi. Các cột dưới đây đánh số '
+      + 'Buổi 1…' + mt.soCot + ', điền ngày bằng tay. Khai đủ ở màn Lớp thì lần '
+      + 'sau bảng tự có ngày.';
+  return 'Lớp chưa điểm danh buổi nào — ' + mt.buoi.length + ' cột ngày dưới đây là '
+    + 'LỊCH DỰ KIẾN phần mềm tự tính từ ngày khai giảng, thứ học và số buổi kế hoạch. '
+    + 'Nghỉ bù sẽ làm ngày thực tế lệch đi.';
 }
 
 function xuatExcelDiemDanh(lopId){
@@ -13533,11 +13844,25 @@ function xuatExcelDiemDanh(lopId){
   if(typeof ExcelJS === 'undefined'){ showToast('Thư viện Excel chưa tải xong, thử lại sau vài giây'); return; }
   const mt = maTranDiemDanh(lopId);
   if(!mt){ showToast('Không tìm thấy lớp'); return; }
-  if(!mt.buoi.length){ showToast('Lớp chưa có buổi điểm danh nào'); return; }
-  if(!mt.dong.length){ showToast('Lớp chưa có học viên nào'); return; }
+  /* Bảng rỗng không in ra để làm gì — đây là chốt duy nhất còn giữ. */
+  if(!mt.dong.length){ showToast('Lớp chưa có học viên nào — ghi danh học viên rồi mới xuất được bảng.'); return; }
+  /* Không có số buổi kế hoạch thì không biết kẻ bao nhiêu cột, mà đoán số cột
+     là đoán bừa. Nêu đích danh một ô cần khai, không bắt khai tất. */
+  if(!mt.buoi.length && mt.soCot <= 0){
+    showToast('Lớp chưa khai SỐ BUỔI KẾ HOẠCH nên phần mềm không biết kẻ bao nhiêu cột. '
+      + 'Vào Học vụ → Lớp, sửa lớp và điền số buổi.');
+    return;
+  }
 
   const lop = mt.lop;
-  const soCot = 2 + mt.buoi.length + 1;   /* STT, Họ tên, các buổi, Ghi chú */
+  const nhan = nhanBangDiemDanh(mt);
+  /* Chưa tính được ngày thì cột đánh số Buổi 1…N thay vì để trắng trơn. */
+  const dauBuoi = mt.buoi.length
+    ? mt.buoi.map(function(b){
+        return (b.ngay || '').slice(8, 10) + '/' + (b.ngay || '').slice(5, 7)
+          + (b.nghi ? ' (nghỉ)' : ''); })
+    : Array.from({length: mt.soCot}, function(_, i){ return 'Buổi ' + (i + 1); });
+  const soCot = 2 + dauBuoi.length + 1;   /* STT, Họ tên, các buổi, Ghi chú */
   const wb = new ExcelJS.Workbook();
   wb.creator = 'FLIC DNTU';
   const ws = wb.addWorksheet('Diem danh', {
@@ -13569,25 +13894,44 @@ function xuatExcelDiemDanh(lopId){
   o1b.border = vien;
   ws.getRow(2).height = 18;
 
+  /* Dòng nhắc, chỉ có khi bảng là lịch dự kiến. Ai cầm tờ giấy này phải biết
+     ngay đang cầm số thật hay số dự kiến — không thì vài tuần sau không ai
+     nhớ nổi. */
+  let hangDau = 3;
+  if(nhan){
+    ws.mergeCells(3, 1, 3, soCot);
+    const oN = ws.getCell(3, 1);
+    oN.value = nhan;
+    oN.font = {size: 10, italic: true};
+    oN.alignment = {horizontal: 'center', vertical: 'middle', wrapText: true};
+    oN.border = vien;
+    oN.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFF3CD'}};
+    ws.getRow(3).height = 30;
+    hangDau = 4;
+  }
+
   /* Hàng tiêu đề cột — gán từng ô để không phụ thuộc con trỏ hàng của thư viện */
-  const dauCot = ['STT', 'Họ và Tên']
-    .concat(mt.buoi.map(function(b){
-      return (b.ngay || '').slice(8, 10) + '/' + (b.ngay || '').slice(5, 7); }))
-    .concat(['Ghi chú']);
+  const dauCot = ['STT', 'Họ và Tên'].concat(dauBuoi).concat(['Ghi chú']);
   dauCot.forEach(function(v, i){
-    const c = ws.getCell(3, i + 1);
+    const c = ws.getCell(hangDau, i + 1);
     c.value = v;
     c.font = {bold: true};
     c.alignment = giua;
     c.border = vien;
     c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFDF2D0'}};
   });
-  ws.getRow(3).height = 22;
+  ws.getRow(hangDau).height = 22;
 
   /* Các dòng học viên */
-  let hang = 4;
+  let hang = hangDau + 1;
   mt.dong.forEach(function(d){
-    const gt = [d.stt, d.hv.hoTen].concat(d.o).concat([d.ghiChu]);
+    /* Lịch dự kiến thì ô để TRỐNG cho giáo viên tick tay — d.o rỗng sẵn vì
+       buổi dự kiến không có dữ liệu điểm danh, nhưng khi cột đánh số Buổi 1…N
+       thì d.o ngắn hơn số cột, phải kéo dài ra cho khớp. */
+    const oDiem = d.o.length === dauBuoi.length
+      ? d.o
+      : dauBuoi.map(function(_, i){ return d.o[i] || ''; });
+    const gt = [d.stt, d.hv.hoTen].concat(oDiem).concat([d.ghiChu]);
     gt.forEach(function(v, i){
       const c = ws.getCell(hang, i + 1);
       c.value = v;
@@ -13670,7 +14014,12 @@ function xuatExcelDiemDanh(lopId){
   dong2(['Lịch học', (lop.lichHoc || '') + ' ' + (lop.gioHoc || '')]);
   dong2(['Thời gian', fmtDate(lop.ngayKG) + ' đến ' + fmtDate(lop.ngayKT)]);
   dong2(['Số buổi theo kế hoạch', Number(lop.soBuoiKH) || 0]);
-  dong2(['Số buổi đã dạy', mt.buoi.length]);
+  /* ĐẾM BUỔI ĐÃ DẠY THẬT, không đếm số cột. V1.62.0 đổi mt.buoi sang lịch DỰ
+     KIẾN khi lớp chưa điểm danh, dòng này không sửa theo nên sổ "Tổng hợp" —
+     sổ phục vụ thanh toán hợp đồng giảng dạy — ghi "Số buổi đã dạy = 16" cho
+     một lớp chưa dạy buổi nào. Số cột không phải số buổi đã dạy.
+     (Thẩm định 25/12/2026) */
+  dong2(['Số buổi đã dạy', soBuoiDaHoc(lop.id)]);
   dong2(['Sĩ số', mt.dong.length]);
   h2++;
   dong2(['STT', 'Họ và tên', 'Có mặt', 'Vắng phép', 'Vắng không phép',
@@ -13703,10 +14052,22 @@ function xuatExcelDiemDanh(lopId){
 
 /* In bảng điểm danh ra giấy, cùng khuôn với file Excel */
 function inBangDiemDanh(lopId){
+  if(!canXuatDuLieu('inBangDiemDanh')) return;
   const mt = maTranDiemDanh(lopId);
   if(!mt){ showToast('Không tìm thấy lớp'); return; }
-  if(!mt.buoi.length){ showToast('Lớp chưa có buổi điểm danh nào'); return; }
+  if(!mt.dong.length){ showToast('Lớp chưa có học viên nào — ghi danh học viên rồi mới in được bảng.'); return; }
+  if(!mt.buoi.length && mt.soCot <= 0){
+    showToast('Lớp chưa khai SỐ BUỔI KẾ HOẠCH nên phần mềm không biết kẻ bao nhiêu cột. '
+      + 'Vào Học vụ → Lớp, sửa lớp và điền số buổi.');
+    return;
+  }
   const lop = mt.lop;
+  const nhanIn = nhanBangDiemDanh(mt);
+  const dauBuoiIn = mt.buoi.length
+    ? mt.buoi.map(function(b){
+        return (b.ngay || '').slice(8, 10) + '/' + (b.ngay || '').slice(5, 7)
+          + (b.nghi ? ' (nghỉ)' : ''); })
+    : Array.from({length: mt.soCot}, function(_, i){ return 'Buổi ' + (i + 1); });
   const win = window.open('', '_blank');
   if(!win){ showToast('Trình duyệt chặn cửa sổ in'); return; }
   win.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">'
@@ -13722,6 +14083,8 @@ function inBangDiemDanh(lopId){
     + '.cg{margin-top:6mm;display:flex;justify-content:space-between;align-items:flex-start;}'
     + '.cg table{width:auto;} .cg td{text-align:left;padding:3px 10px;}'
     + '.ky{text-align:center;min-width:60mm;} .ky .ten{margin-top:22mm;font-weight:700;}'
+    + '.nhan{border:1px solid #000;border-bottom:0;background:#FFF3CD;padding:4px 8px;'
+    + 'font-size:10px;font-style:italic;text-align:center;}'
     + '@media print{.noprint{display:none;}} .noprint{position:fixed;top:8px;right:8px;}'
     + '</style></head><body>');
   win.document.write('<div class="noprint"><button onclick="window.print()">In</button></div>');
@@ -13731,18 +14094,21 @@ function inBangDiemDanh(lopId){
       (lop.ngayKG ? fmtDate(lop.ngayKG) + ' đến ' + fmtDate(lop.ngayKT) : '')]
     .filter(function(x){ return x; }).join('  ·  ');
   if(dongPhu) win.document.write('<div class="phu">' + esc(dongPhu) + '</div>');
+  if(nhanIn)
+    win.document.write('<div class="nhan">' + esc(nhanIn) + '</div>');
   win.document.write('<table><thead><tr><th style="width:5%;">STT</th><th style="width:20%;">Họ và Tên</th>'
-    + mt.buoi.map(function(b){
-        return '<th>' + (b.ngay || '').slice(8, 10) + '/' + (b.ngay || '').slice(5, 7) + '</th>'; }).join('')
+    + dauBuoiIn.map(function(t){ return '<th>' + esc(t) + '</th>'; }).join('')
     + '<th style="width:11%;">Ghi chú</th></tr></thead><tbody>');
   mt.dong.forEach(function(d){
+    const oIn = d.o.length === dauBuoiIn.length
+      ? d.o : dauBuoiIn.map(function(_, i){ return d.o[i] || ''; });
     win.document.write('<tr><td>' + d.stt + '</td><td class="ten">' + esc(d.hv.hoTen) + '</td>'
-      + d.o.map(function(v){ return '<td>' + v + '</td>'; }).join('')
+      + oIn.map(function(v){ return '<td>' + v + '</td>'; }).join('')
       + '<td>' + esc(d.ghiChu) + '</td></tr>');
   });
   for(let i = 0; i < 2; i++)
     win.document.write('<tr><td>' + (mt.dong.length + i + 1) + '</td><td></td>'
-      + mt.buoi.map(function(){ return '<td></td>'; }).join('') + '<td></td></tr>');
+      + dauBuoiIn.map(function(){ return '<td></td>'; }).join('') + '<td></td></tr>');
   win.document.write('</tbody></table>');
   win.document.write('<div class="cg"><table><tr><td rowspan="3"><b>Ghi chú</b></td>'
     + '<td style="color:#c00;">Có mặt</td><td>X</td></tr>'
@@ -14041,12 +14407,31 @@ function luuDiemDanh(){
         + '\n\nÔ trống không tính vào mẫu số chuyên cần, nên tỷ lệ của lớp sẽ '
         + 'cao hơn thực tế.\n\nVẫn lưu?')) return;
   }
+  /* SỬA ĐIỂM DANH KHÔNG ĐƯỢC GHI ĐÈ NGƯỜI DẠY CỦA BUỔI CŨ.
+     Trước đây mỗi lần lưu đều gán lại gvDay = giáo viên PHỤ TRÁCH LỚP hiện
+     tại. Nên: thầy An dạy buổi 1 và 2, lớp đổi sang cô Bình, học vụ vào sửa
+     một ô điểm danh của buổi 1 — gvDay bị đổi thành cô Bình, và bảng thù lao
+     chuyển cả hai buổi của thầy An sang cô Bình. Người dạy thật biến mất khỏi
+     bảng tiền mà không ai biết. Buổi ĐÃ CÓ người dạy thì giữ nguyên; chỉ buổi
+     mới, hoặc buổi cũ chưa ghi người dạy, mới lấy theo giáo viên phụ trách.
+     Người lập buổi cũng vậy — giữ người lập gốc, ghi riêng người sửa cuối.
+     (25/12/2026) */
+  const buoiCu = ddDocId
+    ? (buoiHocList || []).find(function(x){ return x.id === ddDocId; }) : null;
+  const gvCu = buoiCu ? String(buoiCu.gvDay || '').trim() : '';
   const data = {
     lopId: ddLopId, ngay: ddNgay, buoiSo: ddBuoiSo,
-    gvDay: l? (tenGiaoVienCuaLop(l)||'') : '', gvId: l? (l.gvId||'') : '', gvDungGio: ddGvDungGio,
+    gvDay: gvCu || (l ? (tenGiaoVienCuaLop(l) || '') : ''),
+    gvId: (buoiCu && gvCu) ? (buoiCu.gvId || '') : (l ? (l.gvId || '') : ''),
+    gvDungGio: ddGvDungGio,
     diemDanh: ddData, ghiChu: ddGhiChu,
-    nguoiLap: currentUser.hoTen, ts: Date.now()
+    ts: Date.now()
   };
+  /* Buổi cũ KHÔNG ghi trường nguoiLap: giữ nguyên bản ghi gốc. Buổi cũ không
+     có trường đó (dữ liệu từ trước) thì để trống luôn — điền tên người đang
+     sửa vào là khai man người lập. Chỉ buổi MỚI mới ghi người lập. */
+  if(!buoiCu) data.nguoiLap = currentUser.hoTen;
+  else data.nguoiSuaCuoi = currentUser.hoTen;
   /* Buổi mới: số buổi = số buổi có ngày nhỏ hơn + 1, tính lại ngay lúc lưu */
   if(!ddDocId){
     data.buoiSo = buoiCuaLop(ddLopId).filter(function(b){ return (b.ngay||'') < ddNgay; }).length + 1;
@@ -14813,6 +15198,10 @@ function luuGiaoViec(){
       + 'người làm cũng là người duyệt, không còn ai soát.\n\n'
       + 'Nếu đúng ý thì phần mềm vẫn ghi, nhưng đánh dấu việc này là TỰ DUYỆT '
       + 'và nêu rõ trong nhật ký để Ban Giám đốc hậu kiểm.\n\nVẫn giao việc?')) return;
+  /* CHỐT CHỐNG BẤM TRÙNG — khuôn V1.61.0, xem luuHocVien. Hàm này chỉ có
+     đường TẠO MỚI nên khoá thẳng. (25/12/2026) */
+  const kGhi = 'luuGiaoViec|' + tieuDe;
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_congviec').add({
     tuDuyet: tuDuyet,
     tieuDe: tieuDe, quyTrinh: $('mVQT').value, sanPham: sanPham,
@@ -14836,7 +15225,7 @@ function luuGiaoViec(){
   }).then(function(){
     vGanVoi = null;
     closeModal(); showToast('✅ Đã giao việc'); logAct('Giao việc: '+tieuDe);
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 
 function moTuViec(loai, id){
@@ -15381,6 +15770,13 @@ const BUOC_IN_HOP_LE = {
      sai cấp. Chỉ đạo 12/11/2026: Hành chính lấy báo giá TRƯỚC khi BGĐ ký. */
   'Đã duyệt':     ['Chờ duyệt'],
   'Từ chối':      ['Đề xuất','Chờ duyệt'],
+  /* PHIẾU BỊ TỪ CHỐI PHẢI CÓ ĐƯỜNG QUAY LẠI.
+     Trước đây 'Đề xuất' không nhận từ đâu cả ngoài lúc tạo mới, nên phiếu bị
+     từ chối là ngõ cụt: Hành chính nhập được báo giá lần hai nhưng đến bước
+     chọn báo giá thì bị chặn — công gọi nhà in đổ sông, và mỗi lần từ chối
+     tiêu thêm một số sổ GĐN. Nay mở lại được, GIỮ NGUYÊN số sổ cũ.
+     (25/12/2026) */
+  'Đề xuất':      ['Từ chối'],
   'Đã đặt in':    ['Đã duyệt'],
   'Đã nhận hàng': ['Đã đặt in'],
   'Hoàn tất':     ['Đã nhận hàng']
@@ -15546,6 +15942,8 @@ function dongPhieuIn(p){
     + ' · '+fmtTien(p.soLuong)+' '+esc(p.donViTinh||'')+'</div>';
   if(lech) h += '<div class="small" style="color:var(--danger);">Đặt '+fmtTien(p.soLuong)+' · nhận '+fmtTien(p.soLuongNhan)+' — lệch '+fmtTien(Number(p.soLuong)-Number(p.soLuongNhan))+'</div>';
   h += '<div class="small muted">Đề xuất: '+esc(p.nguoiDeXuatTen||'')+(p.ngayCanCo?' · cần có trước '+fmtDate(p.ngayCanCo):'')+'</div>'
+    /* donGia chỉ có nghĩa khi phiếu đúng một hạng mục; nhiều hạng mục thì nó
+       bằng 0 và dòng đơn giá không hiện, thay vì hiện "0đ/đv" vô nghĩa. */
     + (p.nhaInChon? '<div class="small muted">Nhà in: '+esc(p.nhaInChon)+(p.donGia?' · '+fmtTien(p.donGia)+'đ/'+esc(p.donViTinh||'đv'):'')+'</div>':'')
     + (p.soPhieuChi? '<div class="small muted">Phiếu chi: '+esc(p.soPhieuChi)+'</div>':'')
     + '</div><div style="text-align:right;flex-shrink:0;">'
@@ -15818,11 +16216,43 @@ function luuGiayDeNghi(id){
     return;
   }
 
+  /* ===== ĐỔI HẠNG MỤC SAU KHI ĐÃ CÓ BÁO GIÁ =====
+     Một báo giá là lời chào cho MỘT danh sách hạng mục. Đổi danh sách là mọi
+     báo giá đang có thành ôi — nhà in chưa từng chào giá cho danh sách mới.
+     Thẩm định 25/12/2026 bẻ được cả hai chiều: rút hạng mục để mở chốt chặn
+     báo giá sai, và thêm hạng mục vào phiếu đã chốt giá để dự toán nhảy lên
+     hàng chục triệu mà giá chốt lẫn cấp ký vẫn giữ số cũ.
+
+     Hai mức xử lý, theo mức độ không gỡ lại được:
+       · ĐÃ CHỐT GIÁ (thanhTien > 0) → CHẶN HẲN. Sửa được thì phiếu mang một
+         giá không ứng với hạng mục nào, mà nhanBaoGiaDuoc() lúc đó đã false
+         nên không ai chọn lại giá được nữa: phiếu kẹt vĩnh viễn ở trạng thái
+         sai. Thà bắt từ chối phiếu rồi lập lại, còn gỡ được.
+       · CHƯA chốt, đã có báo giá → hỏi lại, rồi đóng MỐC THỜI GIAN để các
+         báo giá cũ tự bị đánh dấu ôi. Không xoá chúng: người ta còn cần nhìn
+         lại nhà in nào từng chào bao nhiêu. */
+  const hmDoi = !!(pCu && pCu.hangMucCT && vanTayHangMuc(pCu.hangMucCT) !== vanTayHangMuc(hm));
+  if(hmDoi && Number(pCu.thanhTien) > 0){
+    showToast('Phiếu này đã chốt giá ' + fmtTien(pCu.thanhTien) + 'đ với '
+      + (pCu.nhaInChon || 'nhà in đã chọn') + ' nên KHÔNG đổi hạng mục được nữa — '
+      + 'đổi thì giá đã chốt không còn ứng với hạng mục nào, mà cũng không chọn lại '
+      + 'giá được. Muốn đổi thì từ chối phiếu này rồi lập giấy mới.');
+    return;
+  }
+  if(hmDoi && (pCu.baoGia || []).length
+     && !confirm('Giấy này đã có ' + pCu.baoGia.length + ' báo giá cho danh sách hạng mục CŨ.\n\n'
+       + 'Đổi hạng mục thì các báo giá đó thành không dùng được — chúng chào giá cho '
+       + 'danh sách khác. Phần mềm sẽ đánh dấu và chặn không cho chọn, phải xin nhà in '
+       + 'báo giá lại.\n\nVẫn đổi?')) return;
+
   const data = {
     soGDN: soMoi,
     veViec: veViec, canCu: $('mGDNCanCu').value.trim(),
     noiDungTrinh: $('mGDNNoiDung').value.trim(),
     hangMucCT: hm,
+    /* Mốc này là thứ duy nhất phát hiện được báo giá KIỂU CŨ đã ôi — chúng
+       không mang mảng dòng nên không so dấu vân tay được. */
+    hangMucSuaLuc: hmDoi ? Date.now() : (pCu ? (pCu.hangMucSuaLuc || null) : null),
     /* Giữ các trường cũ để màn danh sách và công nợ nhà in vẫn chạy */
     hangMuc: hm.map(function(d){ return d.ten; }).join(', '),
     soLuong: hm.reduce(function(s, d){ return s + d.soLuong; }, 0),
@@ -15878,17 +16308,37 @@ function luuGiayDeNghi(id){
 
 /* In giấy đề nghị đúng mẫu Trung tâm */
 function inGiayDeNghi(id){
+  if(!canXuatDuLieu('inGiayDeNghi')) return;
   const p = phieuInList.find(function(x){ return x.id === id; });
   if(!p) return;
   const gd = usersList.find(function(u){ return u.maViTri === 'FLIC-GD-01'; });
   const tenGD = gd ? gd.hoTen : 'Lê Bình Mỹ';
   const a5 = p.khoIn === 'A5';
-  const hm = (p.hangMucCT && p.hangMucCT.length)
+  /* ƯU TIÊN DÒNG CHI TIẾT ĐÃ CHỐT CÙNG BÁO GIÁ.
+     hangMucCT chỉ có tên/ĐVT/số lượng, KHÔNG có đơn giá — in từ đó là cột tiền
+     trắng. Thứ tự đọc: dongChot (giá đã chốt) → hangMucCT (chưa có giá) →
+     dòng gộp kiểu cũ. (25/12/2026) */
+  const coChot = !!(p.dongChot && p.dongChot.length);
+  const hm = coChot ? p.dongChot
+    : (p.hangMucCT && p.hangMucCT.length)
     ? p.hangMucCT
     : [{ten: p.hangMuc || '', dvt: p.donViTinh || '',
         soLuong: p.soLuong || 0, donGia: Number(p.donGia) || 0}];
-  const tong = hm.reduce(function(s, d){
-    return s + (Number(d.soLuong) || 0) * (Number(d.donGia) || 0); }, 0);
+  const phuThu = coChot ? (p.phuThuChot || []) : [];
+  const congDong = function(ds){
+    return (ds || []).reduce(function(t, d){
+      return t + (Number(d.soLuong) || 0) * (Number(d.donGia) || 0); }, 0); };
+  const tienHM = congDong(hm), tienPT = congDong(phuThu);
+  const chuaVAT = tienHM + tienPT;
+  const vatPct = coChot ? p.vatPctChot : null;
+  const tienVAT = coChot ? (Number(p.tienVATChot) || 0) : 0;
+  const tinhRa = chuaVAT + tienVAT;
+  const daDuyet = Number(p.thanhTien) || 0;
+  /* Số in ra là SỐ ĐÃ DUYỆT, không phải số tự nhân lại. Hai số lệch nhau là
+     dấu hiệu dữ liệu đã bị sửa sau khi chốt giá — in kèm cảnh báo chứ không
+     im lặng chọn một trong hai. */
+  const tong = daDuyet > 0 ? daDuyet : tinhRa;
+  const lechSo = daDuyet > 0 && tinhRa > 0 && daDuyet !== tinhRa;
   const ng = new Date((p.ngayDeXuat || todayISO()) + 'T00:00:00');
 
   const win = window.open('', '_blank');
@@ -15956,10 +16406,31 @@ function inGiayDeNghi(id){
       + '<td style="text-align:center;">' + fmtTien(d.soLuong || 0) + '</td>'
       + '<td style="text-align:right;">' + (tt ? fmtTien(tt) : '') + '</td></tr>');
   });
+  phuThu.forEach(function(d, i){
+    const tt = (Number(d.soLuong) || 0) * (Number(d.donGia) || 0);
+    win.document.write('<tr><td style="text-align:center;">' + (hm.length + i + 1) + '</td>'
+      + '<td>' + esc(d.ten || '(phụ thu)') + '</td>'
+      + '<td style="text-align:center;">' + esc(d.dvt || '') + '</td>'
+      + '<td style="text-align:center;">' + fmtTien(d.soLuong || 0) + '</td>'
+      + '<td style="text-align:right;">' + (tt ? fmtTien(tt) : '') + '</td></tr>');
+  });
+  if(vatPct !== null && vatPct !== undefined){
+    win.document.write('<tr><td colspan="4" style="text-align:right;">Cộng chưa VAT</td>'
+      + '<td style="text-align:right;">' + fmtTien(chuaVAT) + '</td></tr>');
+    win.document.write('<tr><td colspan="4" style="text-align:right;">Thuế GTGT '
+      + fmtTien(vatPct) + '%</td>'
+      + '<td style="text-align:right;">' + fmtTien(tienVAT) + '</td></tr>');
+  }
   if(tong)
     win.document.write('<tr><td colspan="4" style="text-align:right;font-weight:700;">Tổng cộng</td>'
       + '<td style="text-align:right;font-weight:700;">' + fmtTien(tong) + '</td></tr>');
   win.document.write('</tbody></table>');
+  if(lechSo)
+    win.document.write('<div style="margin-top:2mm;padding:2mm;border:1pt solid #000;'
+      + 'font-weight:700;">⚠ SỐ LIỆU KHÔNG KHỚP — KHÔNG KÝ TỜ NÀY. Số đã duyệt '
+      + fmtTien(daDuyet) + 'đ, cộng lại từ chi tiết ra ' + fmtTien(tinhRa)
+      + 'đ. Hạng mục có thể đã bị sửa sau khi chốt giá. Báo Hành chính rà lại '
+      + 'rồi in lại.</div>');
 
   if(p.mucDich)
     win.document.write('<div style="margin-top:' + (a5 ? '3mm' : '5mm') + ';">'
@@ -16029,12 +16500,58 @@ function moPhieuIn(id){
     + '</div>';
   else h += (p.baoGia||[]).map(function(b,i){
     const chon = (p.nhaInChon===b.nhaIn);
-    return '<div class="list-row"><div style="min-width:0;"><div>'+esc(b.nhaIn)+(chon?' '+badge('ok','Đã chọn'):'')+'</div>'
-      + '<div class="small muted">'+fmtTien(b.donGia)+'đ/'+esc(p.donViTinh||'đv')+' → <b>'+fmtTien(b.thanhTien)+'đ</b>'
-      + (b.ghiChu? ' · '+esc(b.ghiChu):'')+'</div>'
-      + (b.anhUrl? '<div><a href="'+esc(b.anhUrl)+'" target="_blank" class="small">Xem ảnh báo giá</a></div>':'')
+    const cuSai = baoGiaCuSaiSo(p, b);
+    /* Bày TỪNG DÒNG, không chỉ một con số tổng: người ký duyệt phải so được
+       nhà in nào chào rẻ ở loại nào, và thấy được khoản tính thêm nằm ngoài
+       giấy đề nghị. Một con số tổng thì không so được gì. */
+    let ct;
+    if(baoGiaKieuCu(b)){
+      ct = '<div class="small muted">'
+        + (b.donGia ? fmtTien(b.donGia)+'đ/'+esc(p.donViTinh||'đv')+' → ' : '')
+        + '<b>'+fmtTien(b.thanhTien)+'đ</b>'+(b.ghiChu? ' · '+esc(b.ghiChu):'')+'</div>';
+    } else {
+      ct = '<div class="small muted" style="line-height:1.8;">'
+        + (b.dong||[]).map(function(d){
+            return esc(d.ten)+' · '+fmtTien(d.soLuong)+' × '+fmtTien(d.donGia)+'đ = '
+              + fmtTien((Number(d.soLuong)||0)*(Number(d.donGia)||0))+'đ'; }).join('<br>')
+        + ((b.phuThu||[]).length
+            ? '<br>' + b.phuThu.map(function(d){
+                return esc(d.ten)+' · '+fmtTien(d.soLuong)+' × '+fmtTien(d.donGia)+'đ = '
+                  + fmtTien((Number(d.soLuong)||0)*(Number(d.donGia)||0))+'đ'; }).join('<br>')
+            : '')
+        + '<br>Cộng chưa VAT '+fmtTien(b.tienChuaVAT)+'đ · '
+        + (b.vatPct === null || b.vatPct === undefined
+            ? 'không VAT' : 'VAT '+b.vatPct+'% '+fmtTien(b.tienVAT)+'đ')
+        + ' → <b>'+fmtTien(b.thanhTien)+'đ</b>'
+        + (b.ghiChu? '<br>'+esc(b.ghiChu):'')+'</div>';
+    }
+    return '<div class="list-row"'+(cuSai?' style="opacity:.75;"':'')+'><div style="min-width:0;">'
+      + '<div>'+esc(b.nhaIn)+(chon?' '+badge('ok','Đã chọn'):'')+'</div>'
+      + ct
+      + (cuSai
+         ? '<div class="small" style="color:var(--warn-ink);line-height:1.7;">⚠️ '
+           + (p.hangMucSuaLuc && Number(b.ts) < Number(p.hangMucSuaLuc)
+              ? 'Giấy đề nghị đã đổi hạng mục lúc ' + fmtTs(p.hangMucSuaLuc)
+                + ', sau khi nhà in báo giá. Con số này chào cho danh sách CŨ — '
+                + 'xin báo giá lại.'
+              : baoGiaKieuCu(b)
+                ? 'Báo giá kiểu cũ: một đơn giá nhân tổng số lượng của cả '
+                  + (p.hangMucCT||[]).length + ' hạng mục, nên con số này sai.'
+                  + ' Nhập lại báo giá trước khi chọn.'
+                : 'Báo giá này chào cho danh sách hạng mục CŨ. Giấy đề nghị đã đổi '
+                  + 'hạng mục sau khi nhà in báo giá, nên con số này không còn là giá '
+                  + 'nhà in đồng ý. Xin báo giá lại.')
+           + '</div>'
+         : '')
+      /* Chỉ mở ảnh qua http/https/data — chuỗi javascript: trong href là một
+         đường chạy mã, và ô này do người dùng nhập. (Thẩm định 25/12/2026) */
+      + (anhXemDuoc(b.anhUrl)
+         ? '<div><a href="'+esc(b.anhUrl)+'" target="_blank" rel="noopener noreferrer" '
+           + 'class="small">Xem ảnh báo giá</a></div>'
+         : (b.anhUrl ? '<div class="small muted">Ảnh báo giá không mở được</div>' : ''))
       + '</div>'
-      + (hasPerm('baoGiaIn') && nhanBaoGiaDuoc(p) ? '<button class="btn btn-sm btn-primary" onclick="chonBaoGia(\''+p.id+'\','+i+')">Chọn</button>':'')
+      + (hasPerm('baoGiaIn') && nhanBaoGiaDuoc(p) && !cuSai
+         ? '<button class="btn btn-sm btn-primary" onclick="chonBaoGia(\''+p.id+'\','+i+')">Chọn</button>':'')
       + '</div>';
   }).join('');
 
@@ -16086,23 +16603,233 @@ function themLichSu(p, hanhDong){
   return ls;
 }
 
+/* ============ BÁO GIÁ IN THEO TỪNG DÒNG (V1.62.0) ============
+   Xem khối bàn giao đầu file: báo giá cũ nhân MỘT đơn giá với TỔNG số lượng
+   của mọi hạng mục, nên phiếu nhiều hạng mục là ra số sai. Nay báo giá mang
+   đúng cấu trúc dòng mà giấy đề nghị đã có sẵn. */
+
+/* Các dòng của giấy đề nghị, để người nhập điền đơn giá vào. Tên và số lượng
+   là CỦA GIẤY ĐỀ NGHỊ — báo giá không được sửa, sửa được thì báo giá trôi
+   khác giấy và sau này không đối chiếu dòng nào với dòng nào.
+   Phiếu cũ chưa có hangMucCT thì dựng một dòng từ các trường phẳng. */
+/* donGia khởi đầu là null, KHÔNG phải 0. Hai thứ khác nhau: null là "chưa
+   nhập", 0 là "nhà in chào 0 đồng" — sách tặng kèm, bản mẫu miễn phí.
+   Bản đầu để 0 rồi chặn mọi dòng không lớn hơn 0, trong khi lời nhắc của
+   chính chốt đó bảo "nhà in không chào giá dòng nào thì ghi 0". Ghi 0 bị
+   chặn, để trống bị chặn — không lưu nổi, chuyên viên buộc phải bịa giá.
+   (Thẩm định 25/12/2026) */
+function dongGDNChoBaoGia(p){
+  if(!p) return [];
+  if(p.hangMucCT && p.hangMucCT.length)
+    return p.hangMucCT.map(function(d){
+      return {ten: d.ten || '', dvt: d.dvt || '', soLuong: Number(d.soLuong) || 0, donGia: null}; });
+  return [{ten: p.hangMuc || '(không rõ hạng mục)', dvt: p.donViTinh || '',
+           soLuong: Number(p.soLuong) || 0, donGia: null}];
+}
+/* Ô đã nhập gì chưa — null và chuỗi rỗng là chưa, số 0 là rồi. */
+function daNhapGia(v){ return v !== null && v !== undefined && v !== ''; }
+
+/* Một cửa tính tiền của báo giá. Mọi chỗ hiện số đều gọi hàm này, không chỗ
+   nào tự nhân lại — nhân lại ở hai nơi là hai nơi có cơ hội sai khác nhau.
+   vatPct để trống/null nghĩa là KHÔNG có VAT, khác hẳn với 0%: cả hai cùng ra
+   số thuế bằng 0, nhưng "không xuất hoá đơn" và "xuất hoá đơn thuế suất 0%"
+   là hai việc khác nhau trên sổ sách. */
+function tinhTienBaoGia(dong, phuThu, vatPct){
+  const cong = function(ds){
+    return (ds || []).reduce(function(t, d){
+      return t + (Number(d.soLuong) || 0) * (Number(d.donGia) || 0); }, 0); };
+  const tienDong = cong(dong), tienPhuThu = cong(phuThu);
+  const chuaVAT = tienDong + tienPhuThu;
+  const pct = (vatPct === '' || vatPct === null || vatPct === undefined)
+    ? null : (Number(vatPct) || 0);
+  const tienVAT = pct === null ? 0 : Math.round(chuaVAT * pct / 100);
+  return {tienDong: tienDong, tienPhuThu: tienPhuThu, chuaVAT: chuaVAT,
+          vatPct: pct, tienVAT: tienVAT, thanhTien: chuaVAT + tienVAT};
+}
+
+/* Đường dẫn ảnh có an toàn để đặt vào href không. Chỉ nhận http, https và
+   data:image — mọi lược đồ khác, nhất là javascript:, bị từ chối. */
+function anhXemDuoc(u){
+  const x = String(u || '').trim().toLowerCase();
+  if(!x) return false;
+  return x.indexOf('http://') === 0 || x.indexOf('https://') === 0
+      || x.indexOf('data:image/') === 0;
+}
+
+/* Báo giá nhập TRƯỚC V1.62.0: không có mảng dòng, chỉ có một đơn giá phẳng. */
+function baoGiaKieuCu(b){ return !!b && !(b.dong && b.dong.length); }
+
+/* Dấu vân tay của danh sách hạng mục: tên + đơn vị + số lượng, theo thứ tự.
+   Dùng để biết báo giá còn khớp giấy đề nghị hay đã ôi. */
+function vanTayHangMuc(ds){
+  return (ds || []).map(function(d){
+    return String(d.ten || '').trim() + '|' + String(d.dvt || '').trim()
+      + '|' + (Number(d.soLuong) || 0); }).join('§');
+}
+
+/* BÁO GIÁ CÓ CÒN DÙNG ĐƯỢC KHÔNG.
+   Một báo giá là lời chào giá cho MỘT danh sách hạng mục cụ thể. Danh sách
+   đổi thì báo giá ôi — nhà in chưa từng chào giá cho danh sách mới.
+
+   Bản đầu chỉ hỏi "báo giá kiểu cũ + phiếu nhiều hạng mục", tức khoá theo
+   SỐ LƯỢNG HẠNG MỤC HIỆN TẠI. Thẩm định 25/12/2026 bẻ được ngay: lập phiếu
+   2 hạng mục → nhập báo giá kiểu cũ 2.400.000đ → vào Sửa giấy đề nghị rút
+   còn 1 hạng mục → chốt mở ra, chọn được đúng con số 2.400.000đ sai mà
+   V1.62.0 sinh ra để diệt. Chiều ngược lại còn tệ hơn: thêm hạng mục vào
+   phiếu ĐÃ chốt giá thì dự toán nhảy lên hàng chục triệu mà giá chốt và cấp
+   ký vẫn giữ nguyên số cũ.
+
+   Nay hỏi đúng câu cần hỏi: báo giá này có chào cho ĐÚNG danh sách đang có
+   trên giấy không. Báo giá kiểu mới mang theo mảng dòng nên so được; báo giá
+   kiểu cũ không mang gì nên chỉ an toàn khi phiếu đúng một hạng mục. */
+function baoGiaCuSaiSo(p, b){
+  if(!b) return false;
+  const hm = (p.hangMucCT || []);
+  /* Mốc thời gian phủ CẢ HAI kiểu báo giá. Dấu vân tay chỉ so được báo giá
+     kiểu mới (có mảng dòng); báo giá kiểu cũ không mang gì để so, nên phải
+     hỏi câu khác: nó được nhập TRƯỚC hay SAU lần sửa hạng mục gần nhất.
+     Nhập trước là nhà in chào cho một danh sách khác. */
+  if(p.hangMucSuaLuc && Number(b.ts) && Number(b.ts) < Number(p.hangMucSuaLuc)) return true;
+  if(baoGiaKieuCu(b)) return hm.length > 1;
+  if(!hm.length) return false;
+  return vanTayHangMuc(b.dong) !== vanTayHangMuc(hm);
+}
+
 /* --- Báo giá --- */
+let bgDong = [], bgPhuThu = [];
+
+function veBangBaoGia(){
+  const o = $('bgBang'); if(!o) return;
+  let h = '<div class="tbl-wrap"><table><thead><tr>'
+    + '<th>Hạng mục</th><th style="text-align:right;">SL</th>'
+    + '<th style="text-align:right;width:150px;">Đơn giá</th>'
+    + '<th style="text-align:right;">Thành tiền</th></tr></thead><tbody>';
+  bgDong.forEach(function(d, i){
+    h += '<tr><td>' + esc(d.ten) + '<div class="small muted">' + esc(d.dvt) + '</div></td>'
+      + '<td style="text-align:right;">' + fmtTien(d.soLuong) + '</td>'
+      + '<td><input type="number" min="0" value="' + (daNhapGia(d.donGia) ? d.donGia : '') + '" '
+      + 'placeholder="chưa nhập" '
+      + 'style="text-align:right;margin:0;" oninput="bgSuaDong(' + i + ', this.value)"></td>'
+      + '<td style="text-align:right;font-weight:600;" id="bgTT' + i + '">'
+      + fmtTien((Number(d.soLuong) || 0) * (Number(d.donGia) || 0)) + 'đ</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  o.innerHTML = h;
+}
+
+function veBangPhuThu(){
+  const o = $('bgPhuThu'); if(!o) return;
+  o.innerHTML = bgPhuThu.map(function(d, i){
+    return '<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;">'
+      + '<div class="row wrap" style="gap:8px;">'
+      + '<div style="flex:2;min-width:150px;"><label style="margin-top:0;">Nội dung</label>'
+      + '<input value="' + esc(d.ten) + '" style="margin:0;" placeholder="VD: phí ra file" '
+      + 'oninput="bgSuaPhuThu(' + i + ',\'ten\',this.value)"></div>'
+      + '<div style="flex:1;min-width:84px;"><label style="margin-top:0;">SL</label>'
+      + '<input type="number" min="0" value="' + (Number(d.soLuong) || 0) + '" style="margin:0;text-align:right;" '
+      + 'oninput="bgSuaPhuThu(' + i + ',\'soLuong\',this.value)"></div>'
+      + '<div style="flex:1;min-width:110px;"><label style="margin-top:0;">Đơn giá</label>'
+      + '<input type="number" min="0" value="' + (Number(d.donGia) || 0) + '" style="margin:0;text-align:right;" '
+      + 'oninput="bgSuaPhuThu(' + i + ',\'donGia\',this.value)"></div></div>'
+      + '<div class="row" style="margin-top:8px;align-items:center;">'
+      + '<span class="small muted">Thành tiền <b id="bgPT' + i + '">'
+      + fmtTien((Number(d.soLuong) || 0) * (Number(d.donGia) || 0)) + 'đ</b></span>'
+      + '<button class="btn btn-sm" onclick="bgBoPhuThu(' + i + ')">Bỏ dòng</button></div>'
+      + '</div>';
+  }).join('');
+}
+
+/* CHỈ SỬA Ô THÀNH TIỀN, KHÔNG VẼ LẠI CẢ BẢNG.
+   Bản đầu gọi veBangBaoGia() sau mỗi lần gõ — innerHTML dựng lại ô nhập, nên
+   con trỏ nhảy ra ngoài sau MỖI KÝ TỰ và không ai gõ nổi "125000". Phát hiện
+   lúc chụp màn thật, không phải lúc chạy bộ kiểm: bộ kiểm gọi thẳng hàm nên
+   không có con trỏ nào để mất. Có những lỗi chỉ nhìn mới thấy. (25/12/2026) */
+function bgSuaDong(i, v){
+  if(!bgDong[i]) return;
+  /* Xoá trắng ô là quay về "chưa nhập", không phải "chào 0 đồng". */
+  bgDong[i].donGia = (String(v).trim() === '') ? null : Math.max(0, Number(v) || 0);
+  const o = $('bgTT' + i);
+  if(o) o.textContent = fmtTien((Number(bgDong[i].soLuong) || 0) * bgDong[i].donGia) + 'đ';
+  veTongBaoGia();
+}
+function bgSuaPhuThu(i, truong, v){
+  if(!bgPhuThu[i]) return;
+  bgPhuThu[i][truong] = (truong === 'ten') ? v : Math.max(0, Number(v) || 0);
+  const o = $('bgPT' + i);
+  if(o) o.textContent = fmtTien((Number(bgPhuThu[i].soLuong) || 0)
+    * (Number(bgPhuThu[i].donGia) || 0)) + 'đ';
+  veTongBaoGia();
+}
+function bgThemPhuThu(){
+  bgPhuThu.push({ten:'', dvt:'', soLuong:1, donGia:0});
+  veBangPhuThu(); veTongBaoGia();
+}
+function bgBoPhuThu(i){ bgPhuThu.splice(i, 1); veBangPhuThu(); veTongBaoGia(); }
+
+function veTongBaoGia(){
+  const o = $('bgTong'); if(!o) return;
+  const t = tinhTienBaoGia(bgDong, bgPhuThu, $('mBGVat') ? $('mBGVat').value : '');
+  o.innerHTML =
+      '<div class="row"><span class="muted">Hạng mục theo giấy đề nghị</span><span>'
+        + fmtTien(t.tienDong) + 'đ</span></div>'
+    + (t.tienPhuThu ? '<div class="row"><span class="muted">Khoản tính thêm</span><span>'
+        + fmtTien(t.tienPhuThu) + 'đ</span></div>' : '')
+    + '<div class="row"><span class="muted">Cộng chưa VAT</span><span>'
+        + fmtTien(t.chuaVAT) + 'đ</span></div>'
+    + (t.vatPct === null
+        ? '<div class="row"><span class="muted">VAT</span><span>không có</span></div>'
+        : '<div class="row"><span class="muted">VAT ' + t.vatPct + '%</span><span>'
+          + fmtTien(t.tienVAT) + 'đ</span></div>')
+    + '<div class="row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;font-weight:700;">'
+      + '<span>Thành tiền</span><span>' + fmtTien(t.thanhTien) + 'đ</span></div>'
+    + '<div class="small muted" style="margin-top:6px;line-height:1.7;">Số <b>sau VAT</b> là số đi vào '
+      + 'duyệt, công nợ nhà in và báo cáo chi in ấn.</div>';
+}
+
 function formBaoGia(phieuId){
   const p = phieuInList.find(function(x){ return x.id===phieuId; });
+  if(!p){ showToast('Không tìm thấy phiếu in'); return; }
+  bgDong = dongGDNChoBaoGia(p);
+  bgPhuThu = [];
   const opts = nhaInList.map(function(n){ return '<option>'+esc(n.ten)+'</option>'; }).join('');
   openModal('<h3>Thêm báo giá</h3>'
-    +'<label>Nhà in</label><input id="mBGNhaIn" list="dsNhaIn" placeholder="Tên nhà in"><datalist id="dsNhaIn">'+opts+'</datalist>'
-    +'<label>Đơn giá (đồng / '+esc(p.donViTinh||'đv')+')</label><input type="number" id="mBGDonGia" value="0" oninput="tinhThanhTien('+(Number(p.soLuong)||0)+')">'
-    +'<div class="small muted">Số lượng: '+fmtTien(p.soLuong)+' · Thành tiền: <b id="bgThanhTien">0</b>đ</div>'
-    +'<label>Ghi chú</label><input id="mBGGhiChu" placeholder="VD: giao sau 3 ngày, đã gồm VAT">'
+    +'<div class="small muted">'+esc(p.veViec||p.hangMuc||'')
+      +(p.soGDN? ' · Số '+esc(p.soGDN)+'/GĐN-TTNNTH' : '')+'</div>'
+    +'<label style="margin-top:14px;">Nhà in</label>'
+    +'<input id="mBGNhaIn" list="dsNhaIn" placeholder="Tên nhà in"><datalist id="dsNhaIn">'+opts+'</datalist>'
+
+    +'<div class="grp-head" style="margin-top:18px;">Đơn giá từng hạng mục — '
+      +'<span style="font-weight:400;">chưa gồm VAT</span></div>'
+    +'<div class="small muted" style="line-height:1.7;margin-bottom:8px;">Các dòng lấy đúng từ giấy '
+      +'đề nghị. Chỉ nhập đơn giá nhà in chào cho từng loại — tên và số lượng là của giấy đề nghị, '
+      +'báo giá không sửa được.</div>'
+    +'<div id="bgBang"></div>'
+
+    +'<div class="grp-head" style="margin-top:16px;">Khoản nhà in tính thêm</div>'
+    +'<div class="small muted" style="line-height:1.7;margin-bottom:8px;">Phí ra file, phí giao, bo góc '
+      +'— những khoản không có trong giấy đề nghị.</div>'
+    +'<div id="bgPhuThu"></div>'
+    +'<button class="btn btn-sm" onclick="bgThemPhuThu()">+ Thêm khoản</button>'
+
+    +'<div class="grp-head" style="margin-top:18px;">Thuế GTGT</div>'
+    +'<div class="row wrap" style="gap:9px;">'
+      +'<div style="width:130px;"><label style="margin-top:0;">% VAT</label>'
+        +'<input type="number" id="mBGVat" min="0" max="100" value="" placeholder="VD: 8" '
+        +'oninput="veTongBaoGia()"></div>'
+      +'<div style="flex:1;min-width:180px;"><label style="margin-top:0;">&nbsp;</label>'
+        +'<div class="small muted" style="line-height:1.7;padding-top:9px;">Để trống nếu nhà in không '
+        +'xuất hoá đơn. Nhập 8 nếu báo giá ghi "chưa bao gồm VAT 8%".</div></div>'
+    +'</div>'
+
+    +'<div class="card" id="bgTong" style="margin-top:14px;background:var(--surface-2);"></div>'
+
+    +'<label style="margin-top:14px;">Ghi chú</label>'
+    +'<input id="mBGGhiChu" placeholder="VD: giao sau 3 ngày">'
     +'<label>Ảnh báo giá (không bắt buộc)</label><input type="file" id="mBGAnh" accept="image/*">'
     +'<div class="small muted">Có thể chụp ảnh tờ báo giá, hoặc bỏ trống và chỉ nhập số liệu.</div>'
     +'<div class="row" style="margin-top:14px;gap:8px;"><button class="btn btn-block" onclick="closeModal()">Đóng</button>'
     +'<button class="btn btn-primary btn-block" id="btnLuuBG" onclick="luuBaoGiaNhaIn(\''+phieuId+'\')">Lưu báo giá</button></div>');
-}
-function tinhThanhTien(soLuong){
-  const dg = Number($('mBGDonGia').value)||0;
-  $('bgThanhTien').textContent = fmtTien(dg*soLuong);
+  veBangBaoGia(); veBangPhuThu(); veTongBaoGia();
 }
 function nenAnh(file, cb){
   const reader = new FileReader();
@@ -16125,16 +16852,73 @@ function nenAnh(file, cb){
 function luuBaoGiaNhaIn(phieuId){
   if(!canQuyen('luuBaoGiaNhaIn')) return;
   const p = phieuInList.find(function(x){ return x.id===phieuId; });
+  if(!p){ showToast('Không tìm thấy phiếu in'); return; }
   const nhaIn = $('mBGNhaIn').value.trim();
-  const donGia = Number($('mBGDonGia').value)||0;
   if(!nhaIn){ showToast('Nhập tên nhà in'); return; }
-  if(donGia<=0){ showToast('Nhập đơn giá'); return; }
-  const thanhTien = donGia * (Number(p.soLuong)||0);
+  /* GẮN MÃ NHÀ IN NGAY TỪ BÁO GIÁ.
+     Công nợ nhà in trước nay bám theo TÊN: sửa một dấu chính tả là khoản nợ
+     5.000.000đ mồ côi dưới tên cũ, màn Công nợ bày hai dòng cho cùng một nhà
+     in. Danh mục có mã hẳn hoi mà phiếu không lưu. Ô này vẫn cho gõ tay (nhà
+     in mới chưa có trong danh mục), nên mã chỉ gắn khi tên khớp danh mục —
+     không khớp thì để rỗng và vẫn chạy như cũ. (25/12/2026) */
+  const niKhop = (nhaInList || []).find(function(x){
+    return stripDia(x.ten || '') === stripDia(nhaIn); });
+
+  /* ===== CHẶN TRƯỚC KHI GHI =====
+     Thà chặn rõ còn hơn lưu một báo giá không dùng được rồi để người khác
+     phát hiện ở bước ký duyệt. */
+  const thieu = bgDong.filter(function(d){ return !daNhapGia(d.donGia); });
+  if(thieu.length){
+    showToast('Còn ' + thieu.length + ' hạng mục chưa có đơn giá: '
+      + thieu.map(function(d){ return d.ten; }).join(', ')
+      + '. Nhà in tặng kèm hạng mục nào thì gõ số 0 và nêu lý do ở Ghi chú.');
+    return;
+  }
+  /* Chỉ chặn khi dòng có TIỀN mà không có tên. Số lượng một mình không phải
+     tiền — dòng vừa bấm thêm mặc định số lượng 1, chặn theo số lượng là chặn
+     một dòng người dùng chưa kịp điền gì, rồi bắt họ xoá tay. */
+  const phuThuXau = bgPhuThu.filter(function(d){
+    return Number(d.donGia) > 0 && !String(d.ten || '').trim(); });
+  if(phuThuXau.length){
+    showToast('Khoản tính thêm phải có nội dung — một dòng tiền không tên thì '
+      + 'người ký duyệt không biết mình đang duyệt cái gì.');
+    return;
+  }
+  /* Dòng phụ thu trống hoàn toàn thì bỏ đi, không bắt người dùng xoá tay. */
+  const phuThu = bgPhuThu.filter(function(d){
+    return String(d.ten || '').trim() && Number(d.donGia) > 0; });
+
+  const vatRaw = $('mBGVat') ? String($('mBGVat').value).trim() : '';
+  if(vatRaw !== '' && (Number(vatRaw) < 0 || Number(vatRaw) > 100 || isNaN(Number(vatRaw)))){
+    showToast('% VAT phải từ 0 đến 100, hoặc để trống nếu nhà in không xuất hoá đơn.'); return; }
+
+  const t = tinhTienBaoGia(bgDong, phuThu, vatRaw);
+  if(t.thanhTien <= 0){ showToast('Báo giá đang là 0đ — chưa nhập đơn giá nào.'); return; }
+
+  const thanhTien = t.thanhTien;
   const btn = $('btnLuuBG'); if(btn){ btn.disabled=true; btn.textContent='Đang lưu…'; }
 
   const ghi = function(anhUrl){
     const bg = (p.baoGia||[]).slice();
-    bg.push({nhaIn:nhaIn, donGia:donGia, thanhTien:thanhTien, ghiChu:$('mBGGhiChu').value.trim(), anhUrl:anhUrl||'', nguoiNhap:currentUser.hoTen, ts:Date.now()});
+    bg.push({nhaIn:nhaIn, nhaInId: niKhop ? niKhop.id : '',
+      dong: bgDong.map(function(d){
+        return {ten:d.ten, dvt:d.dvt, soLuong:Number(d.soLuong)||0, donGia:Number(d.donGia)||0}; }),
+      phuThu: phuThu.map(function(d){
+        return {ten:String(d.ten).trim(), dvt:d.dvt||'', soLuong:Number(d.soLuong)||0,
+                donGia:Number(d.donGia)||0}; }),
+      vatPct: t.vatPct, tienChuaVAT: t.chuaVAT, tienVAT: t.tienVAT,
+      /* donGia giữ lại cho màn danh sách, cho mẫu Giấy đề nghị in ra, và cho dữ
+         liệu cũ. Nó chỉ VÔ NGHĨA khi phiếu có NHIỀU dòng — lúc đó không tồn tại
+         "một đơn giá" nào, và ghi một số trung bình là bịa.
+         Bản đầu còn loại thêm trường hợp có khoản tính thêm, và thẩm định
+         25/12/2026 chỉ ra đó là chặt quá tay: phiếu cũ không có hangMucCT, một
+         dòng, cộng một khoản phí ra file → donGia ghi 0 → Giấy đề nghị in ra có
+         ô Thành tiền TRỐNG và không có dòng Tổng cộng, mang lên Ban Giám đốc ký
+         là ký một tờ giấy trắng tiền. Một dòng thì đơn giá của dòng đó vẫn là
+         một đơn giá thật, phụ thu hay không. */
+      donGia: (bgDong.length === 1) ? (Number(bgDong[0].donGia) || 0) : 0,
+      thanhTien:thanhTien, ghiChu:$('mBGGhiChu').value.trim(), anhUrl:anhUrl||'',
+      nguoiNhap:currentUser.hoTen, ts:Date.now()});
     db.collection('fcv_phieuin').doc(phieuId).update({
       baoGia: bg, lichSu: themLichSu(p, 'Nhập báo giá '+nhaIn+': '+fmtTien(thanhTien)+'đ')
     }).then(function(){
@@ -16166,8 +16950,23 @@ function luuBaoGiaNhaIn(phieuId){
 function chonBaoGia(phieuId, idx){
   if(!canQuyen('chonBaoGia')) return;
   const p = phieuInList.find(function(x){ return x.id===phieuId; });
+  /* Không tìm thấy phiếu thì NHẮC, đừng ném lỗi câm. Màn mở từ lâu mà phiếu
+     vừa bị xoá ở máy khác là ra đúng ca này. (Thẩm định 25/12/2026) */
+  if(!p){ showToast('Không tìm thấy phiếu in — có thể vừa bị xoá. Tải lại trang.'); return; }
   const b = (p.baoGia||[])[idx];
   if(!b) return;
+  /* Nút chỉ là trang trí — hàm ghi tự hỏi lại. Nút đã ẩn với báo giá kiểu cũ
+     sai số, nhưng ai gõ thẳng lệnh hoặc mở màn cũ chưa vẽ lại vẫn tới được
+     đây, và chọn phải là con số sai thì nó chảy vào duyệt, công nợ, báo cáo. */
+  if(baoGiaCuSaiSo(p, b)){
+    showToast(baoGiaKieuCu(b)
+      ? 'Báo giá này nhập theo kiểu cũ — một đơn giá nhân tổng số lượng của cả '
+        + (p.hangMucCT||[]).length + ' hạng mục, nên số tiền sai. Nhập lại báo giá '
+        + 'theo từng hạng mục rồi mới chọn được.'
+      : 'Báo giá này chào cho danh sách hạng mục CŨ, giấy đề nghị đã đổi sau đó. '
+        + 'Con số trên đó không còn là giá nhà in đồng ý — xin báo giá lại.');
+    return;
+  }
   /* Hàm đổi bước DUY NHẤT của chuỗi In ấn còn sót chốt. Thiếu nó thì kéo
      được một phiếu ĐÃ THANH TOÁN 20 triệu về "Chờ duyệt" rồi ghi đè thành
      90 triệu, mà cờ đã thanh toán vẫn giữ nguyên true.
@@ -16184,8 +16983,24 @@ function chonBaoGia(phieuId, idx){
   /* Cấp duyệt đi qua cửa chung capDuyetCuaPhieu, không tự so lại hạn mức —
      giá chốt chưa ghi vào phiếu nên ghép tạm vào bản sao để hỏi. */
   const cap = capDuyetCuaPhieu(Object.assign({}, p, {thanhTien: b.thanhTien}));
+  /* LƯU CẢ CHI TIẾT ĐÃ CHỐT, KHÔNG CHỈ LƯU TỔNG.
+     Trước đây chỉ lưu donGia phẳng + thanhTien, nên tờ Giấy đề nghị in ra
+     không có đường nào lấy lại đơn giá từng dòng: nó đọc hangMucCT — chỗ
+     không bao giờ chứa giá — và in ra cột tiền TRẮNG TRƠN. Nay chốt báo giá
+     nào thì đóng băng luôn dòng chi tiết, phụ thu và VAT của báo giá đó vào
+     phiếu, để tờ giấy Giám đốc ký in đúng con số đã duyệt. (25/12/2026) */
   db.collection('fcv_phieuin').doc(phieuId).update({
-    nhaInChon:b.nhaIn, donGia:b.donGia, thanhTien:b.thanhTien,
+    nhaInChon:b.nhaIn, nhaInId: b.nhaInId || '',
+    donGia:b.donGia, thanhTien:b.thanhTien,
+    dongChot: (b.dong || []).map(function(d){
+      return {ten:d.ten||'', dvt:d.dvt||'',
+              soLuong:Number(d.soLuong)||0, donGia:Number(d.donGia)||0}; }),
+    phuThuChot: (b.phuThu || []).map(function(d){
+      return {ten:d.ten||'', dvt:d.dvt||'',
+              soLuong:Number(d.soLuong)||0, donGia:Number(d.donGia)||0}; }),
+    vatPctChot: (b.vatPct === null || b.vatPct === undefined) ? null : Number(b.vatPct),
+    tienVATChot: Number(b.tienVAT) || 0,
+    tienChuaVATChot: Number(b.tienChuaVAT) || 0,
     trangThai:'Chờ duyệt', capDuyet:cap,
     lichSu: themLichSu(p, 'Chọn nhà in '+b.nhaIn+', chuyển '+tenViTri(cap)+' phê duyệt')
   }).then(function(){ closeModal(); showToast('Đã chuyển '+tenViTri(cap)+' duyệt'); }).catch(fsErr);
@@ -16220,6 +17035,41 @@ function duyetPhieuIn(id){
     trangThai:'Đã duyệt', nguoiDuyetTen:currentUser.hoTen, ngayDuyet:todayISO(),
     lichSu: themLichSu(p, 'Phê duyệt in — '+fmtTien(p.thanhTien)+'đ')
   }).then(function(){ closeModal(); showToast('✅ Đã phê duyệt'); logAct('Duyệt phiếu in '+p.maPhieu); }).catch(fsErr);
+}
+/* MỞ LẠI PHIẾU IN ĐÃ BỊ TỪ CHỐI.
+   Giữ số sổ GĐN cũ (không tiêu thêm số), giữ lịch sử để còn truy được vì sao
+   bị từ chối. XOÁ hết phần giá đã chốt: giá cũ gắn với đề xuất đã bị bác, để
+   lại là tờ giấy in ra mang số tiền của một phương án không còn ai duyệt.
+   Người lập phiếu mở lại được — họ là người phải đi lấy báo giá mới. Mở lại
+   KHÔNG qua mặt ai: phiếu về bước Đề xuất và đi lại đúng đường duyệt cũ. */
+function moLaiPhieuIn(id){
+  if(!canQuyen('moLaiPhieuIn')) return;
+  const p = phieuInList.find(function(x){ return x.id === id; });
+  if(!dungBuocIn(p, 'Đề xuất')) return;
+  const lyDo = prompt('Phiếu này đã bị từ chối với lý do: "'
+    + (p.lyDoTuChoi || '(không ghi)') + '".\n\n'
+    + 'Ghi rõ đã xử lý thế nào để mở lại (bắt buộc):');
+  if(lyDo === null) return;
+  if(!String(lyDo).trim()){
+    showToast('Phải ghi đã xử lý thế nào — người duyệt cần biết lần này khác gì lần trước');
+    return;
+  }
+  const kGhi = 'moLaiPhieuIn|' + id;
+  if(!batDauGhi(kGhi)) return;
+  db.collection('fcv_phieuin').doc(id).update({
+    trangThai: 'Đề xuất',
+    /* Giá cũ gắn với phương án đã bị bác — xoá sạch, chọn báo giá lại từ đầu */
+    thanhTien: 0, donGia: 0, nhaInChon: '', nhaInId: '',
+    dongChot: [], phuThuChot: [], vatPctChot: null,
+    tienVATChot: 0, tienChuaVATChot: 0, capDuyet: '',
+    lyDoTuChoi: '', moLaiLuc: Date.now(), moLaiBoi: currentUser.hoTen,
+    lichSu: themLichSu(p, 'Mở lại phiếu sau khi bị từ chối — ' + String(lyDo).trim())
+  }).then(function(){
+    closeModal();
+    showToast('✅ Đã mở lại phiếu ' + (p.maPhieu || '') + ' · giữ nguyên số GĐN '
+      + (p.soGDN || '') + ' · nhập báo giá mới rồi gửi duyệt lại');
+    logAct('Mở lại phiếu in ' + p.maPhieu + ' — ' + String(lyDo).trim());
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function tuChoiPhieuIn(id){
   if(!canQuyen('tuChoiPhieuIn')) return;
@@ -16385,11 +17235,35 @@ function luuNhaIn(id){
   const ten=$('mNIten').value.trim();
   if(!ten){ showToast('Nhập tên nhà in'); return; }
   const data={ten:ten, dienThoai:$('mNIsdt').value.trim(), diaChi:$('mNIdc').value.trim(), ghiChu:$('mNIgc').value.trim()};
+  /* CHỐT CHỐNG BẤM TRÙNG — cùng khuôn đã vá cho học viên/giáo viên/lớp ở
+     V1.61.0 sau vụ lớp SB (sĩ số 35 trong khi danh sách đúng 18). Mạng lag,
+     bấm hai lần, mảng dữ liệu trong máy chưa kịp cập nhật nên phép dò trùng
+     không thấy gì. Chỉ khoá đường TẠO MỚI, sửa bản cũ vẫn lưu lại được bình
+     thường. Lưu ý: chốt này chỉ chống được một người một máy. (25/12/2026) */
+  const kGhi = 'luuNhaIn|moi';
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id? db.collection('fcv_nhain').doc(id).update(data) : db.collection('fcv_nhain').add(data);
-  p.then(function(){ closeModal(); showToast('✅ Đã lưu'); }).catch(fsErr);
+  p.then(function(){ closeModal(); showToast('✅ Đã lưu'); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xoaNhaIn(id, btn){
   if(!canQuyen('xoaNhaIn')) return;
+  /* NHÀ IN CÒN PHIẾU HOẶC CÒN NỢ THÌ KHÔNG XOÁ.
+     Trước đây xoá được nhà in đang nợ 5.000.000đ, không một câu hỏi: khoản
+     nợ ở lại trong các phiếu in nhưng danh mục không còn tên, màn Công nợ
+     mất đường tra ngược. (25/12/2026) */
+  const ni = (nhaInList || []).find(function(x){ return x.id === id; });
+  const ten = ni ? (ni.ten || '') : '';
+  const dinh = (phieuInList || []).filter(function(p){
+    return p.nhaInId === id || (ten && (p.nhaInChon === ten || p.nhaIn === ten)); });
+  if(dinh.length){
+    const chuaTra = dinh.filter(function(p){ return !p.daThanhToan; });
+    const noi = chuaTra.reduce(function(t, p){ return t + (Number(p.thanhTien) || 0); }, 0);
+    showToast('Không xoá được: còn ' + dinh.length + ' phiếu in gắn với nhà in này'
+      + (noi > 0 ? ', trong đó ' + fmtTien(noi) + 'đ chưa thanh toán' : '')
+      + '. Xoá là mất đường tra ngược công nợ. Đánh dấu ngừng hợp tác thay vì xoá.');
+    return;
+  }
   if(!requestConfirm('xni'+id, btn, '⚠️ Bấm lần nữa')) return;
   db.collection('fcv_nhain').doc(id).delete().then(function(){ closeModal(); showToast('Đã xoá'); }).catch(fsErr);
 }
@@ -17372,8 +18246,16 @@ function luuLead(id){
     ghiChu: ($('mLGhiChu')? $('mLGhiChu').value.trim() : (v_ghiChu_cu||''))
   };
   if(!id){ data.trangThai='Chưa gọi'; data.cuocGoi=[]; data.ngayTao=todayISO(); }
+  /* CHỐT CHỐNG BẤM TRÙNG — cùng khuôn đã vá cho học viên/giáo viên/lớp ở
+     V1.61.0 sau vụ lớp SB (sĩ số 35 trong khi danh sách đúng 18). Mạng lag,
+     bấm hai lần, mảng dữ liệu trong máy chưa kịp cập nhật nên phép dò trùng
+     không thấy gì. Chỉ khoá đường TẠO MỚI, sửa bản cũ vẫn lưu lại được bình
+     thường. Lưu ý: chốt này chỉ chống được một người một máy. (25/12/2026) */
+  const kGhi = 'luuLead|moi';
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id? db.collection('fcv_lead').doc(id).update(data) : db.collection('fcv_lead').add(data);
-  p.then(function(){ closeModal(); showToast('✅ Đã lưu '+hoTen); logAct((id?'Sửa':'Thêm')+' khách tiềm năng '+hoTen); }).catch(fsErr);
+  p.then(function(){ closeModal(); showToast('✅ Đã lưu '+hoTen); logAct((id?'Sửa':'Thêm')+' khách tiềm năng '+hoTen); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xoaLead(id, btn){
   if(!canQuyen('xoaLead')) return;
@@ -18193,6 +19075,7 @@ function formChonBaoGiaIn(phieuId, ds){
 }
 
 function inPhieuTest(id, baoGiaId){
+  if(!canXuatDuLieu('inPhieuTest')) return;
   const p = phieuTestList.find(function(x){ return x.id===id; });
   if(!p) return;
   if(p.trangThai!=='Đã tư vấn'){
@@ -21943,8 +22826,16 @@ function luuKyThi(id){
     data.buoc = BUOC_MAC_DINH.map(function(b,i){ return {so:i+1, gd:b.gd, ten:b.ten, xong:false, nguoi:'', ghiChu:''}; });
     data.ts = Date.now();
   }
+  /* CHỐT CHỐNG BẤM TRÙNG — cùng khuôn đã vá cho học viên/giáo viên/lớp ở
+     V1.61.0 sau vụ lớp SB (sĩ số 35 trong khi danh sách đúng 18). Mạng lag,
+     bấm hai lần, mảng dữ liệu trong máy chưa kịp cập nhật nên phép dò trùng
+     không thấy gì. Chỉ khoá đường TẠO MỚI, sửa bản cũ vẫn lưu lại được bình
+     thường. Lưu ý: chốt này chỉ chống được một người một máy. (25/12/2026) */
+  const kGhi = 'luuKyThi|moi';
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id? db.collection('fcv_kythi').doc(id).update(data) : db.collection('fcv_kythi').add(data);
-  p.then(function(){ closeModal(); showToast('✅ Đã lưu kỳ thi'); logAct((id?'Sửa':'Tạo')+' kỳ thi '+ten); }).catch(fsErr);
+  p.then(function(){ closeModal(); showToast('✅ Đã lưu kỳ thi'); logAct((id?'Sửa':'Tạo')+' kỳ thi '+ten); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xoaKyThi(id, btn){
   if(!canQuyen('xoaKyThi')) return;
@@ -22624,7 +23515,12 @@ function xoaThanhVienHD(kyId, idx, btn){
     /* NT-14: xoá một dòng thù lao cũng không để lại vết nào. Ghi kèm số
        tiền, nếu không thì sau này không ai biết đã bỏ đi khoản nào. */
     logAct('Xoá thành viên hội đồng kỳ ' + k.ten + ': ' + (bo.hoTen || '(không rõ)')
-      + (bo.vaiTro ? ' · ' + bo.vaiTro : '')
+      /* TRƯỜNG bo.vaiTro KHÔNG TỒN TẠI — luuThanhVienHD ghi nhiemVu và ban.
+         Nhánh này luôn ra rỗng, nên nhật ký xoá thành viên hội đồng mất hẳn
+         phần nhiệm vụ: không truy được ai vừa bị gỡ khỏi vai trò nào.
+         (25/12/2026) */
+      + (bo.nhiemVu ? ' · ' + bo.nhiemVu : '')
+      + (bo.ban ? ' · ban ' + bo.ban : '')
       + (bo.thanhTien ? ' · ' + fmtTien(bo.thanhTien) + 'đ' : ''));
   }).catch(fsErr);
 }
@@ -23477,13 +24373,20 @@ function luuThiSinh(kyId, id){
       doi.push('kết quả: ' + (cu.ketQua || '—') + ' → ' + (data.ketQua || '—'));
     if((cu.hoTen || '') !== ten) doi.push('tên: ' + (cu.hoTen || '') + ' → ' + ten);
   }
+  /* CHỐT CHỐNG BẤM TRÙNG — cùng khuôn đã vá cho học viên/giáo viên/lớp ở
+     V1.61.0 sau vụ lớp SB (sĩ số 35 trong khi danh sách đúng 18). Mạng lag,
+     bấm hai lần, mảng dữ liệu trong máy chưa kịp cập nhật nên phép dò trùng
+     không thấy gì. Chỉ khoá đường TẠO MỚI, sửa bản cũ vẫn lưu lại được bình
+     thường. Lưu ý: chốt này chỉ chống được một người một máy. (25/12/2026) */
+  const kGhi = 'luuThiSinh|moi|' + (kyId || '');
+  if(!batDauGhiMoi(kGhi, !!id)) return;
   const p = id? db.collection('fcv_thisinh').doc(id).update(data) : db.collection('fcv_thisinh').add(data);
   p.then(function(){
     closeModal(); showToast('✅ Đã lưu '+ten);
     logAct((id ? 'Sửa' : 'Thêm') + ' thí sinh ' + ten
       + ' · kỳ ' + ((kyThiList.find(function(k){ return k.id === kyId; }) || {}).ten || kyId)
       + (doi.length ? ' — ' + doi.join(', ') : ''));
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xoaThiSinh(id, btn){
   if(!canQuyen('xoaThiSinh')) return;
@@ -24479,6 +25382,50 @@ function apBaoGiaVaoGhiDanh(gd, leadId){
    dấu chấm là lệch một nghìn lần.
    (Ban thẩm định 12/11/2026) */
 function coGiaTri(v){ return v !== undefined && v !== null && v !== ''; }
+/* ĐỌC TIỀN KIỂU VIỆT NAM TỪ Ô EXCEL.
+   Bước nhập hàng loạt trước nay dùng Number(): ô ghi "1.650.000" ra NaN nên
+   ||0 biến thành 0, ô "3.000.000" cũng thành 0 — rồi phần mềm đánh dấu "Đã
+   đóng", nợ 0đ, KHÔNG hiện cả ở ô "Cần soát lại". Đo được: lớp 12 em mất
+   19.800.000đ công nợ, không một dấu vết.
+   soTienDoc() sẵn có cũng không cứu được: nó đọc "12.000" ra 12 (sai 1.000
+   lần) vì coi dấu chấm là dấu thập phân.
+   Hàm này phân biệt bằng HÌNH DẠNG chuỗi, và chỗ nào mơ hồ thì CHẶN chứ
+   không đoán — thà bắt người nhập sửa một ô còn hơn im lặng ghi sai số tiền.
+   Trả {ok, so, vaoDe} — vaoDe là câu nói rõ ô hỏng ở đâu. (25/12/2026) */
+function tienExcelDoc(v){
+  if(v === null || v === undefined || String(v).trim() === '')
+    return {co:false, ok:true, so:0, vaoDe:''};
+  if(typeof v === 'number')
+    return isFinite(v) ? {co:true, ok:true, so:v, vaoDe:''}
+                       : {co:true, ok:false, so:0, vaoDe:'không phải số'};
+  let t = String(v).trim().replace(/\s/g, '').replace(/đ$|VNĐ$|VND$/i, '');
+  const am = /^-/.test(t); if(am) t = t.slice(1);
+  let so = null;
+  if(/^\d+$/.test(t))                       so = Number(t);
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t))     so = Number(t.replace(/\./g, ''));
+  else if(/^\d{1,3}(,\d{3})+$/.test(t))     so = Number(t.replace(/,/g, ''));
+  else if(/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t))
+    so = Number(t.replace(/\./g, '').replace(',', '.'));
+  else if(/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(t))
+    so = Number(t.replace(/,/g, ''));
+  else if(/^\d+,\d{1,2}$/.test(t))          so = Number(t.replace(',', '.'));
+  /* "1.5" hay "12.34": một dấu chấm với 1–2 chữ số sau — ở Việt Nam gần như
+     luôn là người gõ thiếu, mà đoán sai thì lệch 1.000 lần. Chặn và nói rõ CẢ
+     HAI cách hiểu để người nhập chọn.
+     PHẢI XÉT TRƯỚC nhánh "không đọc được": các mẫu ở trên không nhận chuỗi
+     này nên so vẫn là null, rơi xuống nhánh kia là mất hẳn lời giải thích —
+     người nhập chỉ nghe "không đọc được" và không biết sai ở đâu. Nhánh này
+     từng là MÃ CHẾT vì đặt sau, phép nhét lỗi BO29 chỉ ra. (26/12/2026) */
+  if(/^\d+\.\d{1,2}$/.test(t))
+    return {co:true, ok:false, so:0,
+            vaoDe:'"' + String(v).trim() + '" không rõ là ' + t.replace('.', '')
+              + 'đ hay ' + t + 'đ. Ghi đủ số (VD 1650000) rồi nhập lại.'};
+  if(so === null || !isFinite(so))
+    return {co:true, ok:false, so:0,
+            vaoDe:'"' + String(v).trim() + '" không đọc được thành số tiền. '
+              + 'Ghi 1650000 hoặc 1.650.000, đừng ghi kèm chữ.'};
+  return {co:true, ok:true, so: am ? -so : so, vaoDe:''};
+}
 function soTienDoc(v){
   if(!coGiaTri(v)) return {co: false, ok: false, so: 0};
   if(typeof v === 'number')
@@ -27791,6 +28738,10 @@ function luuHoanPhi(){
     }
   }
   const td = tienDoKhoa(gd);
+  /* CHỐT CHỐNG BẤM TRÙNG — khuôn V1.61.0, xem luuHocVien. Hàm này chỉ có
+     đường TẠO MỚI nên khoá thẳng. (25/12/2026) */
+  const kGhi = 'luuHoanPhi|' + (gd.id || '');
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_hoanphi').add({
     loai:loai, ghiDanhId:gd.id, hocVienId:gd.hocVienId, lopId:gd.lopId,
     tenHocVien:tenHocVien(gd.hocVienId), maLop:maLopCua(gd.lopId),
@@ -27799,7 +28750,8 @@ function luuHoanPhi(){
     hocPhiPhaiDong: hocPhiPhaiDong(gd), daDongLucDeNghi: daHP,
     tienDoKhoa: td === null ? null : Math.round(td),
     trangThai:'Chờ Học vụ xác nhận', nguoiDeXuat:currentUser.hoTen, ngayDeXuat:todayISO()
-  }).then(function(){ closeModal(); showToast('✅ Đã gửi đề nghị'); logAct('Đề nghị '+loai+' '+fmtTien(so)+'đ'); }).catch(fsErr);
+  }).then(function(){ closeModal(); showToast('✅ Đã gửi đề nghị'); logAct('Đề nghị '+loai+' '+fmtTien(so)+'đ'); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function xacNhanHocVuHoan(id){
   if(!canQuyen('xacNhanHocVuHoan')) return;
@@ -27848,6 +28800,14 @@ function danhDauDaChi(id){
   if(hp.trangThai !== 'Đã duyệt'){
     showToast('Chỉ phiếu ĐÃ DUYỆT mới ghi nhận chi được — phiếu này đang "'
       + (hp.trangThai || '') + '"'); return; }
+  /* KỲ ĐÃ KHOÁ SỔ THÌ KHÔNG GHI VÀO NỮA.
+     6/7 hàm ghi sổ thu đã có phép chặn này, riêng hàm này thiếu — mà nó lại
+     là hàm DUY NHẤT ghi số ÂM. Hậu quả: biên bản đối soát tháng 12 đã ký
+     ngày 20/12 vẫn bị ghi thêm −3.000.000đ, doanh thu tháng từ 3.000.000 về
+     0 sau khi hai bên đã ký. Khoản âm đi vào lichSuThu mang ngày hôm nay,
+     nên hỏi đúng ngày hôm nay. (25/12/2026) */
+  if(chanKyDaKhoa(todayISO(), 'ghi nhận chi')) return;
+
   const soPhieu = prompt('Số phiếu chi bên Sổ Thu Chi FLIC:');
   if(soPhieu===null) return;
   if(!String(soPhieu).trim()){ showToast('Phải ghi số phiếu chi để đối chiếu Sổ Thu Chi'); return; }
@@ -29076,6 +30036,7 @@ function moUngDung(ten){
   window.open(url, '_blank');
 }
 function inBaoCaoTongHop(){
+  if(!canXuatDuLieu('inBaoCaoTongHop')) return;
   const tu = thTu || todayISO().slice(0, 7) + '-01';
   const den = thDen || todayISO();
   const chung = vanDeChung();
@@ -29778,7 +30739,19 @@ function thongKeGiaoVien(gv){
     return (l.gvId && l.gvId===gv.id) || (!l.gvId && stripDia(l.gvPhuTrach||'')===stripDia(ten));
   });
   const lopIds = lops.map(function(l){ return l.id; });
-  const buoi = buoiHocList.filter(function(b){ return lopIds.indexOf(b.lopId)>=0; });
+  /* ĐẾM BUỔI NGƯỜI NÀY THỰC DẠY, KHÔNG ĐẾM BUỔI CỦA LỚP MÌNH ĐANG PHỤ TRÁCH.
+     Trước đây màn Giáo viên đếm mọi buổi của những lớp người này phụ trách,
+     còn màn Buổi dạy đếm theo gvDay — hai màn ra hai con số cho cùng một
+     người. Thầy An dạy 2 buổi rồi lớp đổi sang cô Bình: màn Giáo viên cho
+     thầy An 0 buổi và cho cô Bình cả 3. Tiền công trả theo buổi THỰC DẠY, nên
+     đây mới là con số đúng. Buổi cũ chưa ghi gvDay thì vẫn tính cho người phụ
+     trách lớp, để dữ liệu cũ không mất trắng. (25/12/2026) */
+  const khoaGV = khoaTenGV(ten);
+  const buoi = buoiHocList.filter(function(b){
+    const nguoiDay = khoaTenGV(b.gvDay || '');
+    if(nguoiDay) return nguoiDay === khoaGV;
+    return lopIds.indexOf(b.lopId) >= 0;
+  });
   const tre = buoi.filter(function(b){ return b.gvDungGio===false; }).length;
   return {
     soLop: lops.length,
@@ -30264,7 +31237,13 @@ function vaChamLich(lop, boQuaId){
   const ra = [];
   if(!lop) return ra;
   (lopList||[]).forEach(function(b){
-    if(!b || b.id === boQuaId || b.trangThai !== 'Đang học') return;
+    /* LỚP SẮP KHAI GIẢNG CŨNG PHẢI XÉT TRÙNG LỊCH.
+       Xếp hai lớp cùng phòng cùng giờ mà một lớp chưa khai giảng thì phần mềm
+       im lặng — đúng lúc cần cảnh báo nhất là lúc đang xếp lịch cho lớp mới.
+       Đến ngày khai giảng mới vỡ ra thì đã in thời khoá biểu, đã báo phụ huynh.
+       (Anh Tinh duyệt 25/12/2026) */
+    if(!b || b.id === boQuaId) return;
+    if(b.trangThai !== 'Đang học' && b.trangThai !== 'Sắp khai giảng') return;
     const thu = deGioNhau(lop, b);
     if(!thu) return;
     /* Phòng: bỏ qua lớp Online vì nhiều lớp online cùng giờ là bình thường */
@@ -30274,9 +31253,19 @@ function vaChamLich(lop, boQuaId){
     /* Giáo viên: so bằng MÃ trước, tên chỉ là đường lui cho bản ghi cũ chưa
        có gvId — so bằng tên gõ tay thì hai người trùng tên thành một. */
     const gA = lop.gvId || '', gB = b.gvId || '';
-    const tA = stripDia(lop.gvPhuTrach||''), tB = stripDia(b.gvPhuTrach||'');
-    if((gA && gA === gB) || (!gA && !gB && tA && tA === tB))
-      ra.push({loai:'giáo viên', ten:lop.gvPhuTrach, b:b, thu:thu});
+    /* MỘT LỚP GÁN MÃ, MỘT LỚP GÕ TAY, VẪN LÀ MỘT NGƯỜI.
+       Chốt cũ chỉ so mã-với-mã hoặc tên-với-tên, nên lớp A gán gvId='gv1' và
+       lớp B gõ tay 'Ms Quỳnh' — mà gv1 CHÍNH LÀ Ms Quỳnh — thì lọt: cùng một
+       cô, cùng khung giờ, phần mềm im lặng. Nay quy cả hai về TÊN đã chuẩn
+       hoá qua tenGiaoVienCuaLop(), mã vẫn được ưu tiên khi cả hai cùng có mã
+       (hai người trùng tên thì mã mới phân biệt được).
+       (Anh Tinh duyệt 25/12/2026) */
+    const tA = khoaTenGV(tenGiaoVienCuaLop(lop) || lop.gvPhuTrach || '');
+    const tB = khoaTenGV(tenGiaoVienCuaLop(b)   || b.gvPhuTrach   || '');
+    const trungGV = (gA && gB) ? (gA === gB) : (!!tA && tA === tB);
+    if(trungGV)
+      ra.push({loai:'giáo viên', ten: tenGiaoVienCuaLop(lop) || lop.gvPhuTrach,
+               b:b, thu:thu});
   });
   return ra;
 }
@@ -30335,7 +31324,11 @@ function lichBuoiCuaLop(lop){
   if(!lop) return ra;
   const thu = thuCuaLop(lop);
   ra.thieuThu = !thu.length;
-  const soBuoi = Number(lop.soBuoiKH) || 0;
+  /* TRẦN TRÊN CHO SỐ BUỔI. Không có trần thì gõ nhầm 2.000.000 làm form đơ
+     8 giây mỗi lần đổi ô, và ngày kết thúc nhảy ra 9999-12-29. Khoá dài nhất
+     ở trung tâm là vài trăm buổi; 500 là rộng rãi mà vẫn chặn được số gõ
+     nhầm. (Thẩm định 25/12/2026) */
+  const soBuoi = Math.min(Number(lop.soBuoiKH) || 0, 500);
 
   const ky = lop.kyThiId ? kyThiList.find(function(k){ return k.id === lop.kyThiId; }) : null;
   if(ky){ ra.ngayThi = ky.ngayThi || ''; ra.tenKyThi = ky.ten || ''; }
@@ -30732,6 +31725,7 @@ function chonBuoiBaoNghi(lopId){
 }
 /* In ra đúng dạng bảng mà Tuyển sinh đang phải gõ tay trong Excel rồi gửi Zalo */
 function inLichLop(lopId){
+  if(!canXuatDuLieu('inLichLop')) return;
   const lop = lopList.find(function(l){ return l.id === lopId; });
   if(!lop){ showToast('Không tìm thấy lớp'); return; }
   const lich = lichBuoiCuaLop(lop);
@@ -30962,6 +31956,10 @@ function luuPhanAnh(){
   if(thieuGhiRo('mPAKenh', 'mPAKenhKhac')){
     showToast('Chọn kênh Khác thì ghi rõ là kênh nào'); return; }
   const gd = ghiDanhList.find(function(x){ return x.id===$('mPAGhiDanh').value; });
+  /* CHỐT CHỐNG BẤM TRÙNG — khuôn V1.61.0, xem luuHocVien. Hàm này chỉ có
+     đường TẠO MỚI nên khoá thẳng. (25/12/2026) */
+  const kGhi = 'luuPhanAnh|' + ten;
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_phananh').add({
     nguoiPhanAnh:ten, quanHe:$('mPAQuanHe').value,
     quanHeKhac: docGhiRo('mPAQuanHe', 'mPAQuanHeKhac'),
@@ -30972,7 +31970,8 @@ function luuPhanAnh(){
     hocVienId: gd? gd.hocVienId : '', lopId: gd? gd.lopId : '',
     tenHocVien: gd? tenHocVien(gd.hocVienId) : '', maLop: gd? maLopCua(gd.lopId) : '',
     trangThai:'Mới tiếp nhận', ngayNhan:todayISO(), nguoiTiepNhan:currentUser.hoTen
-  }).then(function(){ closeModal(); showToast('✅ Đã ghi nhận phản ánh'); logAct('Tiếp nhận phản ánh từ '+ten); }).catch(fsErr);
+  }).then(function(){ closeModal(); showToast('✅ Đã ghi nhận phản ánh'); logAct('Tiếp nhận phản ánh từ '+ten); })
+   .catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 function formXuLyPhanAnh(id){
   const x = phanAnhList.find(function(y){ return y.id===id; });
@@ -32501,6 +33500,21 @@ function xoaHangKho(id, btn){
   const coPhieu = phieuKhoList.some(function(p){
     return (p.dong || []).some(function(d){ return d.hangId === id; }); });
   if(coPhieu){ showToast('Mặt hàng đã có phiếu nhập xuất, không xoá được'); return; }
+  /* LỚP ĐANG DÙNG ĐẦU SÁCH NÀY THÌ KHÔNG XOÁ.
+     Phép chặn cũ chỉ hỏi phiếu nhập xuất. Một đầu sách mới khai giá, đã gán
+     cho lớp mà chưa phát phiếu nào thì xoá lọt — và tiền sách của cả lớp về
+     0 không một lời cảnh báo (đo được: 12 em, 2.640.000đ bốc hơi).
+     lopDungSach() đã có sẵn trong phần mềm, chỉ là chỗ này chưa hỏi.
+     (25/12/2026) */
+  const lopDung = lopDungSach(id);
+  if(lopDung.length){
+    showToast('Không xoá được: ' + lopDung.length + ' lớp đang dùng đầu sách này ('
+      + lopDung.slice(0, 3).map(function(l){ return l.maLop || ''; }).join(', ')
+      + (lopDung.length > 3 ? '…' : '') + ') — ' + soHVDungSach(id)
+      + ' học viên đang tính tiền sách theo nó. Gỡ sách khỏi các lớp đó trước, '
+      + 'hoặc đánh dấu mặt hàng ngừng dùng thay vì xoá.');
+    return;
+  }
   if(!requestConfirm('xhk' + id, btn, '⚠️ Bấm lần nữa để xoá')) return;
   db.collection('fcv_khohang').doc(id).delete().then(function(){
     closeModal(); showToast('Đã xoá ' + (h ? h.ten : ''));
@@ -33026,6 +34040,12 @@ function luuPhieuKho(loai, id){
       .catch(fsErr);
     return;
   }
+  /* CHỐT CHỐNG BẤM TRÙNG — khuôn V1.61.0, xem luuHocVien. Đặt ở nhánh TẠO MỚI;
+     nhánh sửa bản cũ bên trên đã return rồi nên không vướng. Bấm đúp ở đây
+     sinh hai phiếu kho mang HAI mã khác nhau cho cùng một lần xuất.
+     (25/12/2026) */
+  const kGhi = 'luuPhieuKho|moi|' + loai;
+  if(!batDauGhi(kGhi)) return;
   db.collection('fcv_phieukho').add(Object.assign(chung, {
     loai: loai, maPhieu: maPhieuKhoMoi(loai),
     trangThai: loai === 'nhap' ? 'Đã nhập' : 'Chờ Hành chính duyệt',
@@ -33038,7 +34058,7 @@ function luuPhieuKho(loai, id){
     closeModal();
     showToast(loai === 'nhap' ? '✅ Đã nhập kho' : '✅ Đã gửi đề nghị, chờ Hành chính duyệt');
     logAct((loai === 'nhap' ? 'Nhập kho: ' : 'Đề nghị xuất kho: ') + lyDo);
-  }).catch(fsErr);
+  }).catch(fsErr).then(function(){ xongGhi(kGhi); });
 }
 
 /* --- Duyệt và xuất --- */
@@ -33362,6 +34382,11 @@ const VI_TRI_KHONG_TRUC_CA = ['FLIC-GD-01', 'FLIC-PGD-01'];
 function nguoiTrongLich(){
   return usersList.filter(function(u){
     if(VI_TRI_KHONG_TRUC_CA.indexOf(u.maViTri) >= 0) return false;
+    /* NGƯỜI ĐÃ NGHỈ VIỆC KHÔNG CÒN CỘT TRONG LƯỚI LỊCH CA.
+       Trước đây lưới vẫn dựng cột cho họ, nên người xếp ca thấy một cột trống
+       và tưởng người đó chưa đăng ký — rồi ô ca của người không còn ở trung
+       tâm vẫn được cộng vào chỉ tiêu tuần. (25/12/2026) */
+    if(!dangLamViec(u)) return false;
     return !!(u.quyen && u.quyen.dangKyCa);
   }).sort(function(a, b){
     return (a.maViTri || '').localeCompare(b.maViTri || '')
@@ -35883,6 +36908,31 @@ function xuatExcelTonKho(){
 /* Đếm số buổi từng giáo viên thực dạy, kể cả buổi dạy thay và buổi học bù.
    Hành chính lấy số này làm căn cứ thanh toán. */
 
+/* KHOÁ GOM TÊN GIÁO VIÊN.
+   Bảng thù lao gom theo gvDay nguyên văn, nên "Ms Quỳnh", "Ms. Quỳnh",
+   "MS QUỲNH" và "Ms  Quỳnh" ra BỐN dòng riêng — mỗi dòng một phần số buổi,
+   không dòng nào đúng. Nay gom theo khoá đã chuẩn hoá: bỏ dấu chấm, gộp
+   khoảng trắng thừa, không phân biệt hoa thường. Tên HIỂN THỊ lấy bản đầy đủ
+   nhất gặp được, để bảng vẫn đọc ra đúng người.
+   (Anh Tinh duyệt 25/12/2026) */
+function khoaTenGV(ten){
+  return stripDia(String(ten || '')
+    .replace(/\./g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim());
+}
+/* Tên HIỂN THỊ cho một khoá gom: ưu tiên đúng tên trong danh mục giáo viên,
+   vì đó là cách viết chuẩn của trung tâm. Không có trong danh mục (giáo viên
+   gõ tay, chưa lập hồ sơ) thì giữ bản dài hơn. */
+function tenGVChuan(khoa, dangCo, tenMoi){
+  const trongDanhMuc = (giaoVienList || []).find(function(gv){
+    return khoaTenGV(gv.tenGoi || gv.hoTen || '') === khoa; });
+  if(trongDanhMuc) return trongDanhMuc.tenGoi || trongDanhMuc.hoTen || '';
+  const x = String(dangCo || '').trim(), y = String(tenMoi || '').trim();
+  if(!x) return y;
+  if(!y) return x;
+  return y.length > x.length ? y : x;
+}
 function gomBuoiDay(tu, den){
   const map = {};
   const thieu = [];
@@ -35895,14 +36945,16 @@ function gomBuoiDay(tu, den){
       thieu.push({ngay: b.ngay, maLop: lop ? lop.maLop : '', buoiSo: b.buoiSo, id: b.id});
       return;
     }
-    if(!map[ten]) map[ten] = {ten: ten, soBuoi: 0, soLop: {}, buoi: [], dungGio: 0, treGio: 0, dayThay: 0};
-    const m = map[ten];
+    const khoa = khoaTenGV(ten);
+    if(!map[khoa]) map[khoa] = {ten: ten, soBuoi: 0, soLop: {}, buoi: [], dungGio: 0, treGio: 0, dayThay: 0};
+    const m = map[khoa];
+    m.ten = tenGVChuan(khoa, m.ten, ten);
     m.soBuoi++;
     m.soLop[b.lopId] = true;
     if(b.gvDungGio === false) m.treGio++; else m.dungGio++;
     /* Dạy thay khi người dạy khác giáo viên phụ trách lớp */
     const gvLop = lop ? (tenGiaoVienCuaLop(lop) || lop.gvPhuTrach || '') : '';
-    const laThay = gvLop && stripDia(gvLop) !== stripDia(ten);
+    const laThay = gvLop && khoaTenGV(gvLop) !== khoa;
     if(laThay) m.dayThay++;
     m.buoi.push({ngay: b.ngay, lopId: b.lopId, maLop: lop ? lop.maLop : '',
                  buoiSo: b.buoiSo, laThay: laThay, laHocBu: !!b.laHocBu,
@@ -35928,9 +36980,11 @@ function buoiDayCuaLop(lopId){
   buoi.forEach(function(b){
     const ten = (b.gvDay || '').trim();
     if(!ten){ thieuNguoiDay++; return; }
-    if(!theoNguoi[ten]) theoNguoi[ten] = {ten: ten, soBuoi: 0, laThay: false};
-    theoNguoi[ten].soBuoi++;
-    if(gvLop && stripDia(gvLop) !== stripDia(ten)) theoNguoi[ten].laThay = true;
+    const khoa = khoaTenGV(ten);
+    if(!theoNguoi[khoa]) theoNguoi[khoa] = {ten: ten, soBuoi: 0, laThay: false};
+    theoNguoi[khoa].ten = tenGVChuan(khoa, theoNguoi[khoa].ten, ten);
+    theoNguoi[khoa].soBuoi++;
+    if(gvLop && khoaTenGV(gvLop) !== khoa) theoNguoi[khoa].laThay = true;
   });
   return {
     lop: lop, gvPhuTrach: gvLop, tongBuoi: buoi.length,
@@ -37675,6 +38729,25 @@ function phanTichFile(wb, ep){
     });
     if(!d.loi && thieu.length) d.loi = 'Thiếu '+thieu.map(function(c){ return c.nhan.toLowerCase(); }).join(', ');
 
+    /* Ô TIỀN ĐỌC KHÔNG RA THÌ CHẶN DÒNG, KHÔNG GHI 0.
+       Trước đây Number("1.650.000") ra NaN, ||0 biến thành 0, rồi phần mềm
+       đánh dấu "Đã đóng" và nợ 0đ — mất tiền không dấu vết. Nay dòng nào có ô
+       tiền không đọc được thì đứng lại ở bước xem trước, nói rõ ô nào sai và
+       sửa thế nào. (25/12/2026) */
+    if(!d.loi){
+      const oTien = ['hocPhi', 'hocPhiPhaiDong', 'lePhi', 'donGia', 'giaBan', 'giaNhap'];
+      for(let k = 0; k < oTien.length; k++){
+        const ten = oTien[k];
+        if(!(ten in data)) continue;
+        const r = tienExcelDoc(data[ten]);
+        if(r.co && !r.ok){
+          const nhanCot = (m.cot.find(function(c){ return c.key === ten; }) || {}).nhan || ten;
+          d.loi = 'Cột ' + nhanCot + ': ' + r.vaoDe;
+          break;
+        }
+      }
+    }
+
     /* Kiểm tra riêng theo loại */
     if(!d.loi){
       if(nlLoai==='giaoVien'){
@@ -38113,7 +39186,7 @@ function nạpDuLieu(){
         nhomCT:v.nhomCT||'', maLop:v.maLop, capDo:v.capDo||'',
         idTheoDoi: v.maLop+'-'+(ngayKG? ngayKG.replace(/-/g,''):''),
         ngayKG:ngayKG, ngayKT:chuanHoaNgay(v.ngayKT),
-        soBuoiKH:Number(v.soBuoiKH)||0, hocPhi:Number(v.hocPhi)||0,
+        soBuoiKH:Number(v.soBuoiKH)||0, hocPhi:tienExcelDoc(v.hocPhi).so,
         /* Tên sách đã được soát ở bước xem trước nên tới đây chắc chắn khớp kho */
         sachId: (function(){
           const t = (v.sach || '').trim();
@@ -38213,7 +39286,7 @@ function nạpDuLieu(){
       return db.collection('fcv_kythi').add({
         ten:v.ten, loai:d.maLoai, khoa:v.khoa||'',
         ngayThi:chuanHoaNgay(v.ngayThi), gioThi:v.gioThi||'', phongThi:v.phongThi||'',
-        lePhi:Number(v.lePhi)||0, soLuongDuKien:Number(v.soLuongDuKien)||0,
+        lePhi:tienExcelDoc(v.lePhi).so, soLuongDuKien:Number(v.soLuongDuKien)||0,
         phuTrachUserId:currentUser.id, phuTrachTen:currentUser.hoTen,
         trangThai:'Chuẩn bị', vanBan:{}, hoiDong:[],
         buoc: BUOC_MAC_DINH.map(function(b,i){ return {so:i+1, gd:b.gd, ten:b.ten, xong:false, nguoi:'', ghiChu:''}; }),
@@ -38277,7 +39350,7 @@ function nạpDuLieu(){
         dvt: (v.dvt || '').trim() || 'Cái',
         tonDau: Number(v.tonDau) || 0,
         tonToiThieu: Number(v.tonToiThieu) || 0,
-        donGia: Number(v.donGia) || 0,
+        donGia: tienExcelDoc(v.donGia).so,
         viTri: (v.viTri || '').trim(), ghiChu: (v.ghiChu || '').trim()
       });
     }
@@ -38348,7 +39421,7 @@ function nạpDuLieu(){
       /* Chỉ còn nhận mức BẰNG hoặc CAO hơn mức lớp — dòng thấp hơn đã bị chặn
          ở bước xem trước. Ghi rõ nguồn để sau còn tra. */
       if(v.hocPhiPhaiDong){
-        o.hocPhiPhaiDong = Number(v.hocPhiPhaiDong)||0;
+        o.hocPhiPhaiDong = tienExcelDoc(v.hocPhiPhaiDong).so;
         o.nguonHocPhi = 'nhapExcel';
         o.lyDoSuaHocPhi = 'Nhập từ Excel ' + todayISO();
         o.nguoiSuaHocPhi = currentUser.hoTen;
@@ -39172,6 +40245,23 @@ function viewThamSo(){
   return h;
 }
 /* Ô tick nhiều vị trí — gọn hơn ô nhập mã, và không gõ sai mã được */
+/* ĐỔI MÀU Ô TICK MÀ KHÔNG VẼ LẠI MÀN.
+   Trước đây ô tick gọi thẳng render(), mà render() dựng lại cả khối từ
+   settings.capTruc đã lưu — nên dấu tick vừa đánh bị xoá ngay trong cùng một
+   nhịp, KHÔNG TICK ĐƯỢC. Bấm "Lưu tham số" sau đó vẫn báo "✅ Đã lưu tham số ·
+   12 mục thay đổi" trong khi ghi lại y nguyên giá trị cũ: hứa suông.
+   Lỗi có từ V1.59.0, bản V1.61.0 đang chạy ở trung tâm cũng bị.
+   Nay chỉ tô lại cái nhãn bọc đúng ô đó, DOM giữ nguyên nên docChonViTri()
+   đọc đúng cái người dùng vừa tick. (25/12/2026) */
+function toMauViTri(o){
+  if(!o) return;
+  const nhan = o.parentElement;
+  if(!nhan) return;
+  const co = !!o.checked;
+  nhan.style.borderColor = co ? 'var(--primary)' : 'var(--border)';
+  nhan.style.background  = co ? 'var(--primary-050)' : '#fff';
+  nhan.style.color       = co ? 'var(--primary-dark)' : 'var(--text-2)';
+}
 function oChonViTri(id, daChon){
   return '<div id="' + id + '" style="display:flex;flex-wrap:wrap;gap:5px;">'
     + VI_TRI.filter(function(v){
@@ -39184,7 +40274,7 @@ function oChonViTri(id, daChon){
           + 'background:' + (co ? 'var(--primary-050)' : '#fff') + ';'
           + 'color:' + (co ? 'var(--primary-dark)' : 'var(--text-2)') + ';">'
           + '<input type="checkbox" data-vt="' + esc(v.ma) + '"' + (co ? ' checked' : '')
-          + ' style="width:auto;margin:0;" onchange="render()">'
+          + ' style="width:auto;margin:0;" onchange="toMauViTri(this)">'
           + esc(v.ten) + '</label>'; }).join('')
     + '</div>';
 }
